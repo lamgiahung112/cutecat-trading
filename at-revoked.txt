@@ -1,0 +1,4 @@
+# Antarctic Tactic: revoked licenses (CLIENT = all accounts, CLIENT:ACCOUNT = one account).
+# Signed - written by tools/license_tool.py revoke / unrevoke; a hand edit breaks the signature.
+ANTARCTIC-TACTIC-REVOKED|1|20261212082213|
++PtCs2gLQdci6Ej+JE/5lKoHUMmmXBJyU1VTux1S+Iw1M1j3/F/1/kw6b7ZHTtWwve/3qasY3p+nEdmSi1knDw==
