@@ -69,6 +69,7 @@
         <a href="#dashboard">Dashboard</a>
         <a href="#news">News filter</a>
         <a href="#requirements">Requirements</a>
+        <a href="#license">License</a>
         <a href="#install">Installation</a>
         <a href="#tester">Backtesting it yourself</a>
         <a href="#inputs">Inputs reference</a>
@@ -97,8 +98,8 @@
               <p>
                 Attach the EA to any chart (any symbol, any timeframe) and it trades all six markets in the
                 background. Every strategy has its own magic number and order comment
-                (<span class="mono">SCB Swing XAUUSD #3</span>, <span class="mono">SCB Range JPN225 #1</span>,
-                <span class="mono">SCB Dip NAS100</span>), so you can always see which one opened a trade.
+                (<span class="mono">AT Swing XAUUSD #3</span>, <span class="mono">AT Range JPN225 #1</span>,
+                <span class="mono">AT Dip NAS100</span>), so you can always see which one opened a trade.
                 Switch a whole market off by setting its symbol to <span class="mono">-</span>, or switch single
                 strategies off in its group.
               </p>
@@ -318,6 +319,31 @@
           </ul>
         </section>
 
+        <section class="doc-section" id="license">
+          <h2>License</h2>
+          <p>
+            Antarctic Tactic is free for clients who trade through the author's IB link. Each license is made for
+            <b>one trading account at one broker</b>: you get a <b>client id</b> and a <b>license key</b> and enter them in
+            the EA's <b>License</b> inputs.
+          </p>
+          <ol class="steps">
+            <li>
+              <h4>Ask for a license</h4>
+              <p>Message the author on <a href="https://t.me/trikohung" target="_blank" rel="noopener">Telegram</a> with your account number and broker. If you attach the EA without a key, it shows exactly what to send (for example <span class="mono">account 12345678, broker Vantage Markets (Pty) Ltd</span>).</p>
+            </li>
+            <li>
+              <h4>Enter it</h4>
+              <p>In the EA's inputs, group <b>License</b>: <span class="param">LicenseClientId</span> = your client number, <span class="param">LicenseKey</span> = the key (paste it whole). On start the Experts log confirms <span class="mono">licensed to client …</span>.</p>
+            </li>
+          </ol>
+          <ul class="feature-list">
+            <li><b>Bound to your account.</b> A key only works on the account and broker it was made for; for another account, ask for another key.</li>
+            <li><b>No license needed</b> for the Strategy Tester or a demo account, so you can test it first.</li>
+            <li><b>Expiry.</b> Some keys have an end date. After it the EA opens no new trades but still manages the ones it holds (stops, trailing and exits) until they close; ask for a renewed key to continue.</li>
+            <li>Without a valid key on a live account the EA doesn't start and tells you why.</li>
+          </ul>
+        </section>
+
         <section class="doc-section" id="install">
           <h2>Installation</h2>
           <ol class="steps">
@@ -358,6 +384,16 @@
           <h2>Inputs reference</h2>
           <p class="muted">Inputs are grouped as shown in the EA's settings dialog. Each market group has the same layout: symbol, its strategies' switches and their lot sizing.</p>
 
+          <h3>License</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Input</th><th>Default</th><th>In the dialog</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param">LicenseClientId</span></td><td><span class="def">0</span></td><td>Client id</td></tr>
+                <tr><td><span class="param">LicenseKey</span></td><td><span class="def"></span></td><td>License key</td></tr>
+              </tbody>
+            </table>
+          </div>
           <h3>General</h3>
           <div class="table-wrap">
             <table>
