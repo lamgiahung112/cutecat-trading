@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antarctic Tactic — Manual | CuteCat Trading</title>
+  <meta name="description" content="Antarctic Tactic manual: a multi-strategy MetaTrader 5 Expert Advisor trading XAUUSD, BTCUSD, NAS100, USDJPY, GER40 and JPN225 from one chart with swing breakouts, session range breakouts and a NAS100 buy-the-dip day trade.">
+  <link rel="icon" href="assets/img/antarctic-tactic.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-ea="antarctic">
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <img src="assets/img/logo.png" alt="CuteCat Trading logo">
+        <span>Cute<b>Cat</b> Trading</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html#eas">Expert Advisors</a>
+        <a href="newsman.html">Newsman</a>
+        <a href="twin-reaper.html">Twin Reaper Engine</a>
+        <a href="catcare.html">CatCare</a>
+        <a href="antarctic-tactic.html">Antarctic Tactic</a>
+        <a class="cta" href="https://t.me/trikohung" target="_blank" rel="noopener">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container crumb">
+    <a href="index.html">Home</a> / <a href="index.html#eas">Expert Advisors</a> / Antarctic Tactic
+  </div>
+
+  <!-- Hero -->
+  <section class="container ea-hero">
+    <div class="emblem"><img src="assets/img/antarctic-tactic.png" alt="Antarctic Tactic penguin emblem"></div>
+    <div>
+      <div class="eyebrow">MT5 Expert Advisor · Multi-Market, Multi-Strategy</div>
+      <h1>Antarctic Tactic</h1>
+      <p class="lead">
+        <b>Six markets, one chart.</b> Antarctic Tactic trades <b>gold, Bitcoin, the Nasdaq 100, USDJPY,
+        the DAX and the Nikkei</b> from a single MetaTrader 5 chart. Each market runs its own small set of
+        strategies (H1 swing breakouts, session range breakouts and a NAS100 buy-the-dip day trade), each with its
+        own lots and its own on / off switch. The markets rarely win or lose on the same days, so they smooth
+        each other out.
+      </p>
+      <div class="hero-actions" style="justify-content:flex-start;">
+        <a class="btn btn-primary" href="#install">Install guide</a>
+        <a class="btn btn-ghost" href="https://t.me/trikohung" target="_blank" rel="noopener">Ask on Telegram</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container doc">
+    <div class="doc-grid">
+
+      <!-- TOC -->
+      <aside class="toc">
+        <div class="toc-title">On this page</div>
+        <a href="#overview">Overview</a>
+        <a href="#strategies">The strategies</a>
+        <a href="#backtest">Backtest</a>
+        <a href="#management">Trade management</a>
+        <a href="#slippage">Slippage guard</a>
+        <a href="#lots">Lot sizing</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#news">News filter</a>
+        <a href="#requirements">Requirements</a>
+        <a href="#install">Installation</a>
+        <a href="#tester">Backtesting it yourself</a>
+        <a href="#inputs">Inputs reference</a>
+        <a href="#risk">Risk warning</a>
+      </aside>
+
+      <!-- Content -->
+      <div class="doc-content">
+
+        <section class="doc-section" id="overview">
+          <h2>Overview</h2>
+          <p>
+            Most EAs bet everything on one market and one idea. Antarctic Tactic spreads the work over
+            <b>six markets</b> and <b>three kinds of strategy</b>, each picked because it held up on many
+            years of historical data, not just on the recent months:
+          </p>
+          <ul class="feature-list">
+            <li><b>Swing breakouts</b> (XAUUSD, BTCUSD): stop orders just inside recent H1 swing highs and lows, each with its own stop loss, target and profit lock. Up to ten independent "spines" per market.</li>
+            <li><b>Range breakouts</b> (all six markets): a price range is measured over a fixed part of a busy session, then stop orders wait at its edges. Every range trade has a stop loss and is closed by a fixed time.</li>
+            <li><b>BuyTheDip</b> (NAS100): after a down day, one buy at the daily reopen, closed before the daily rollover the same day, so it never pays swap.</li>
+          </ul>
+          <div class="callout info">
+            <div class="ico">🐧</div>
+            <div>
+              <h4>One chart, many independent strategies</h4>
+              <p>
+                Attach the EA to any chart (any symbol, any timeframe) and it trades all six markets in the
+                background. Every strategy has its own magic number and order comment
+                (<span class="mono">SCB Swing XAUUSD #3</span>, <span class="mono">SCB Range JPN225 #1</span>,
+                <span class="mono">SCB Dip NAS100</span>), so you can always see which one opened a trade.
+                Switch a whole market off by setting its symbol to <span class="mono">-</span>, or switch single
+                strategies off in its group.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="doc-section" id="strategies">
+          <h2>The strategies</h2>
+          <p>
+            Each market runs its own small set of strategies. The rules are fixed in the compiled EA; per market you choose
+            which strategies trade and how they are sized. Every market has its own page with the full rules: ranges, typical
+            stop losses, trailing and exits.
+          </p>
+          <div class="sym-block">
+            <div class="sym-head"><h3>🥇 XAUUSD · Gold</h3><a class="sym-more" href="antarctic-xauusd.html">Find out more →</a></div>
+            <p>Gold runs the most strategies and earns most of the EA's profit.</p>
+            <ul class="feature-list"><li><b>10 swing spines</b>: six quick buys / sells with tight stops and an early profit lock, plus two medium and two big spines for larger moves.</li><li><b>Range #1</b>: the late-Asian box, traded on the first M5 close beyond it into the London open, only with the daily trend; target 9 × ATR, held to the next morning.</li><li><b>Range #2</b>: an early-morning straddle, first break only, 1% stop, closed by mid-day.</li></ul>
+          </div>
+          <div class="sym-block">
+            <div class="sym-head"><h3>₿ BTCUSD · Bitcoin</h3><a class="sym-more" href="antarctic-btcusd.html">Find out more →</a></div>
+            <p>Bitcoin trades every day, weekends included, with distances that scale with its volatility.</p>
+            <ul class="feature-list"><li><b>10 swing spines</b> measured in volatility units, with break-even, stale-trade and max-hold exits on top of the profit lock.</li><li><b>Range #1</b>: an Asian-session range, 1% stop, 4.9% target.</li><li><b>Range #2</b>: the US-open range (data releases + NYSE open), stop at the other edge.</li></ul>
+          </div>
+          <div class="sym-block">
+            <div class="sym-head"><h3>🇺🇸 NAS100 · US Tech 100</h3><a class="sym-more" href="antarctic-nas100.html">Find out more →</a></div>
+            <p>Two strategies that barely move together (daily correlation 0.02).</p>
+            <ul class="feature-list"><li><b>Range #1</b>: a straddle around the US pre-market range, both sides can fill, stop at the other edge, break-even lock at 1R, closed at the cash close.</li><li><b>BuyTheDip</b>: after a short-term oversold day, one buy at the daily reopen, closed before the rollover. No stop loss, so its lot size is its risk control.</li></ul>
+          </div>
+          <div class="sym-block">
+            <div class="sym-head"><h3>🇯🇵 JPN225 · Nikkei</h3><a class="sym-more" href="antarctic-jpn225.html">Find out more →</a></div>
+            <p>One strategy on the long side only.</p>
+            <ul class="feature-list"><li><b>Range #1</b>: the Tokyo-morning range with a buy stop at its high only (sells at that hour lost money over the years); stop at the range low, closed late evening.</li></ul>
+          </div>
+          <div class="sym-block">
+            <div class="sym-head"><h3>💴 USDJPY</h3><a class="sym-more" href="antarctic-usdjpy.html">Find out more →</a></div>
+            <p>One strategy around the yen's Asian session.</p>
+            <ul class="feature-list"><li><b>Range #1</b>: a straddle around the Tokyo-session range, skipped when that range is unusually wide; stop at the other edge, closed in the afternoon.</li></ul>
+          </div>
+          <div class="sym-block">
+            <div class="sym-head"><h3>🇩🇪 GER40 · DAX</h3><a class="sym-more" href="antarctic-ger40.html">Find out more →</a></div>
+            <p>One strategy, best run with risk-based lots.</p>
+            <ul class="feature-list"><li><b>Range #1</b>: the Frankfurt-open range, traded only in the direction of the daily trend and only on calm days; stop at the other edge, closed in the evening.</li></ul>
+          </div>
+          <p class="muted">NAS100 and the Nikkei, which keeps US holiday hours at most brokers, place no orders on US holidays and early-close days.</p>
+        </section>
+
+        <section class="doc-section" id="backtest">
+          <h2>Backtest</h2>
+          <p>
+            All six markets in <b>one account</b>, MetaTrader 5 Strategy Tester, <b>every tick based on real
+            ticks</b>, Sep 1, 2025 – Dec 10, 2026, $10,000 deposit, default inputs and the smallest lot per market.
+            Click any image to open it full size.
+          </p>
+          <div class="grid-3" style="margin-bottom:22px;">
+            <div class="card stat"><div class="num">+113%</div><div class="muted">net profit, +$11,338 on $10,000</div></div>
+            <div class="card stat"><div class="num">4.1%</div><div class="muted">max equity drawdown ($595)</div></div>
+            <div class="card stat"><div class="num">16 / 16</div><div class="muted">profitable months · profit factor 1.65</div></div>
+          </div>
+          <figure>
+            <a href="assets/img/antarctic/antarctic_backtest_2026.png" target="_blank" rel="noopener"><img src="assets/img/antarctic/antarctic_backtest_2026.png" alt="Antarctic Tactic all-markets backtest, Sep 2025 to Dec 2026"></a>
+            <figcaption>All six markets in one $10,000 account.</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/img/antarctic/0_lineup.png" target="_blank" rel="noopener"><img src="assets/img/antarctic/0_lineup.png" alt="Antarctic Tactic strategy line-up per market" loading="lazy"></a>
+            <figcaption>What each market trades.</figcaption>
+          </figure>
+          <h3>Market by market</h3>
+          <div class="grid-2">
+            <figure style="margin:0;"><a href="assets/img/antarctic/1_xauusd.png" target="_blank" rel="noopener"><img src="assets/img/antarctic/1_xauusd.png" alt="Antarctic Tactic XAUUSD backtest" loading="lazy"></a><figcaption>🥇 XAUUSD</figcaption></figure>
+            <figure style="margin:0;"><a href="assets/img/antarctic/2_btcusd.png" target="_blank" rel="noopener"><img src="assets/img/antarctic/2_btcusd.png" alt="Antarctic Tactic BTCUSD backtest" loading="lazy"></a><figcaption>₿ BTCUSD</figcaption></figure>
+            <figure style="margin:0;"><a href="assets/img/antarctic/3_nas100.png" target="_blank" rel="noopener"><img src="assets/img/antarctic/3_nas100.png" alt="Antarctic Tactic NAS100 backtest" loading="lazy"></a><figcaption>🇺🇸 NAS100</figcaption></figure>
+            <figure style="margin:0;"><a href="assets/img/antarctic/6_jpn225.png" target="_blank" rel="noopener"><img src="assets/img/antarctic/6_jpn225.png" alt="Antarctic Tactic JPN225 backtest" loading="lazy"></a><figcaption>🇯🇵 JPN225</figcaption></figure>
+            <figure style="margin:0;"><a href="assets/img/antarctic/4_usdjpy.png" target="_blank" rel="noopener"><img src="assets/img/antarctic/4_usdjpy.png" alt="Antarctic Tactic USDJPY backtest" loading="lazy"></a><figcaption>💴 USDJPY</figcaption></figure>
+            <figure style="margin:0;"><a href="assets/img/antarctic/5_ger40.png" target="_blank" rel="noopener"><img src="assets/img/antarctic/5_ger40.png" alt="Antarctic Tactic GER40 backtest" loading="lazy"></a><figcaption>🇩🇪 GER40</figcaption></figure>
+          </div>
+          <h3>How the markets relate</h3>
+          <figure>
+            <a href="assets/img/antarctic/correlation.png" target="_blank" rel="noopener"><img src="assets/img/antarctic/correlation.png" alt="Correlation of daily results between the markets" loading="lazy"></a>
+            <figcaption>Average correlation of daily results between markets: +0.02. Low correlation means they tend to win and lose on different days.</figcaption>
+          </figure>
+          <h3>Checked on older data</h3>
+          <p>Most of the settings above were chosen with this period in view, so it flatters them. Each part was also tested on years it was not tuned on:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Part</th><th>Older data</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>XAUUSD swing</td><td>Gold real ticks 2020 – Aug 2025</td><td>Profit factor 1.19</td></tr>
+                <tr><td>XAUUSD range</td><td>Same</td><td>Profit factor 1.26</td></tr>
+                <tr><td>BTCUSD swing</td><td>2022 – Aug 2025</td><td>Profit factor 2.27, 1 losing month of 44</td></tr>
+                <tr><td>BTCUSD ranges</td><td>2022 – Aug 2025</td><td>Profit factor 1.20 – 1.25, every year positive</td></tr>
+                <tr><td>NAS100 range</td><td>Real ticks 2016 – 2021</td><td>Profit factor 1.22, 5 of 6 years positive</td></tr>
+                <tr><td>NAS100 BuyTheDip</td><td>Real ticks 2016 – Aug 2025; 1-minute data 2011 – 2026</td><td>Profit factor 1.69 (buying every day: 1.16); 1 losing year since 2011</td></tr>
+                <tr><td>USDJPY range</td><td>1-minute data 2010 – 2019</td><td>Profit factor 1.24 – 1.32</td></tr>
+                <tr><td>GER40 range</td><td>1-minute data 2010 – 2021</td><td>Profit factor 1.27 (in risk units), every year ≥ 1.0</td></tr>
+                <tr><td>JPN225 range</td><td>Real ticks 2012 – Aug 2025</td><td>Profit factor 1.27</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout warn">
+            <div class="ico">📉</div>
+            <div>
+              <p>Backtests run on historical data under ideal fill assumptions. They are <b>illustrative only</b>; expect live results well below them, and they do not guarantee future performance.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="doc-section" id="management">
+          <h2>Trade management</h2>
+          <ul class="feature-list">
+            <li><b>Stop loss on every breakout trade.</b> Every swing and range entry (stop order or market entry) carries its stop loss from the moment it is placed, held at the broker.</li>
+            <li><b>Profit lock.</b> Swing spines lock in part of the move once a trade is far enough ahead; the stop only ever tightens.</li>
+            <li><b>Time exits.</b> Range trades close at a fixed time, most the same day (the gold morning range is held to the next morning). Unfilled range orders carry a broker-side expiry, so they disappear even if the terminal is offline.</li>
+            <li><b>BuyTheDip has no stop loss.</b> It opens at the daily reopen and closes before the rollover the same day. Tested stops of 0.5 – 3% all cut its profit, because dip days often fall further before they recover. Its risk is controlled by its <b>lot size</b> only: the worst day in 2011 – 2026 was −5.7% of the position.</li>
+            <li><b>Slippage guard.</b> A fill worse than planned gets its stop loss fixed (see below).</li>
+            <li><b>Holidays and early closes.</b> Range orders are removed shortly before a session ends, NAS100 and JPN225 place no trades on US holidays and early-close days, and JPN225 and BuyTheDip positions also close a few minutes before an early session end.</li>
+            <li><b>Friday options.</b> Swing orders are cancelled on Friday evening by default. You can also cancel range orders or close swing / range positions from a Friday hour of your choice.</li>
+            <li><b>No trading against yourself.</b> By default a swing spine won't open a trade opposite to a position the EA already holds.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="slippage">
+          <h2>Slippage guard: fixing the stop after a bad fill</h2>
+          <p>
+            A stop order's stop loss is set from the <b>order price</b>. In a fast market the order can fill several points
+            worse, and then the stop sits further away than planned: the trade risks more than it should. Antarctic Tactic
+            checks every new position and puts the stop back where it was meant to be, <b>measured from the real fill</b>.
+          </p>
+          <ul class="feature-list">
+            <li><b>Planned distance kept.</b> If the fill is worse than the order price by more than 5% of the planned stop distance, the stop loss moves to <i>fill − planned distance</i> (buy) or <i>fill + planned distance</i> (sell). Smaller slips are left alone.</li>
+            <li><b>Already past it? Out.</b> If price has already reached that corrected stop by the time the EA checks, the position is closed at market instead of being left with a wider stop.</li>
+            <li><b>Broker limits respected.</b> If the corrected stop would be closer to price than the broker allows, it goes as close as allowed, and the EA still closes the trade if price reaches the planned level.</li>
+            <li><b>Retried until done.</b> A rejected modify or close is tried again on the next tick and logged once, so a busy server can't leave a trade with the wider stop.</li>
+            <li><b>Every position with a stop loss</b>: swing spines and all range breakouts. The target is not moved. BuyTheDip has no stop loss, so there is nothing to fix.</li>
+          </ul>
+          <div class="callout info">
+            <div class="ico">🔧</div>
+            <div>
+              <h4>Example from the backtest</h4>
+              <p>
+                NAS100 buy stop at <span class="mono">24,608.04</span> with its stop at the range low <span class="mono">24,567.79</span>
+                (40.25 points). It filled at <span class="mono">24,614.24</span>, 6.20 points worse, so the stop was moved to
+                <span class="mono">24,573.99</span>: again 40.25 points from the real entry. Every correction is written to the
+                Experts log (<span class="mono">slippage: order … filled …, SL … -&gt; …</span>).
+              </p>
+            </div>
+          </div>
+          <p class="muted">In the all-markets backtest (Sep 2025 – Dec 2026, real ticks) the guard corrected 604 fills: 348 on XAUUSD, 194 on BTCUSD, 46 on NAS100, 10 on USDJPY and 6 on GER40.</p>
+        </section>
+
+        <section class="doc-section" id="lots">
+          <h2>Lot sizing</h2>
+          <p>Each market's swing spines and its range breakouts have their own lot mode:</p>
+          <div class="grid-2">
+            <div class="card">
+              <h4>Fixed lot</h4>
+              <p class="muted">Every trade uses the lot you enter. Defaults: 0.01 for XAUUSD / BTCUSD, 0.1 for NAS100 / USDJPY / GER40, 10 for JPN225 (on Vantage 1 lot of the Nikkei is only 1 JPY per point).</p>
+            </div>
+            <div class="card">
+              <h4>Lot per balance step</h4>
+              <p class="muted">The lot for every step of balance you set, so exposure grows with the account.</p>
+            </div>
+            <div class="card">
+              <h4>Risk % of balance</h4>
+              <p class="muted">The lot that loses this % of balance if the trade's stop loss is hit.</p>
+            </div>
+            <div class="card">
+              <h4>Risk money</h4>
+              <p class="muted">The lot that loses this much account currency if the stop loss is hit.</p>
+            </div>
+          </div>
+          <p>
+            Risk-based lots are rounded down to the broker's lot step and never go below its minimum lot, so with a
+            small balance or a wide stop the real risk can be higher than set. With <b>Lots never shrink</b> on,
+            the dynamic modes size from the highest balance the account has reached.
+          </p>
+          <p>
+            <b>BuyTheDip</b> has no stop loss, so it has its own two modes: a <b>fixed lot</b>, or <b>money risked</b>,
+            the amount you would lose if the Nasdaq went to zero (lot = that money ÷ the value of one lot).
+            For example, $2,500 at a Nasdaq of 25,000 is about 0.1 lot.
+          </p>
+          <p class="muted">Before every order the EA checks that the account has the free margin for it; if not, that order is skipped.</p>
+        </section>
+
+        <section class="doc-section" id="dashboard">
+          <h2>Dashboard</h2>
+          <p>
+            On by default (<code>ShowDashboard</code>). A panel on the chart with <b>one row per active strategy</b>:
+            its open positions, today's closed result, closed P/L over the <b>last 90 days</b>, number of trades and
+            win rate. The top three of the last 90 days are highlighted, with a total row underneath.
+          </p>
+          <p class="muted">It shows closed results only (no floating P/L), so it does no work on every tick: it refreshes after a trade closes, at the day change and every few minutes, and stays off in backtests and optimisation.</p>
+        </section>
+
+        <section class="doc-section" id="news">
+          <h2>News filter</h2>
+          <p>
+            Optional and <b>off by default</b>. It pauses the <b>swing spines</b> (no new stop orders, and optionally
+            closes their positions) from a set number of minutes before to after the US releases you pick:
+            <b>CPI</b>, <b>NFP</b>, <b>FOMC</b>, or every high-impact USD event. The range breakouts and BuyTheDip
+            are not affected.
+          </p>
+          <ul class="feature-list">
+            <li>The calendar comes from the ForexFactory weekly feed. Add <span class="mono">https://nfs.faireconomy.media</span> under <b>Tools → Options → Expert Advisors → Allow WebRequest</b>.</li>
+            <li><b>Live trading only.</b> MT5 doesn't allow web requests in the Strategy Tester.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="requirements">
+          <h2>Requirements</h2>
+          <ul class="feature-list">
+            <li><b>Account type: Hedging.</b> Each strategy holds its own position. On a netting account the EA runs but trades one position per symbol at a time.</li>
+            <li><b>Broker server time GMT+2 / GMT+3</b> (New York close = midnight, the most common MT5 setup). The session times are built on that clock; on a broker with another server time the strategies would trade at the wrong moments.</li>
+            <li><b>Symbol names.</b> The defaults are Vantage's: <span class="mono">XAUUSD+</span>, <span class="mono">BTCUSD</span>, <span class="mono">NAS100</span>, <span class="mono">USDJPY+</span>, <span class="mono">GER40</span>, <span class="mono">Nikkei225</span>. Enter your broker's names in each market's <b>Symbol</b> input; a symbol the broker doesn't have switches that market off (the Experts log says so).</li>
+            <li><b>Any chart.</b> Attach the EA to one chart; it reads the H1, M5 and M1 data of every market itself.</li>
+            <li><b>MetaTrader 5</b>, a <b>low-spread broker</b> and a <b>24/5 VPS</b> (Bitcoin also trades at weekends).</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="install">
+          <h2>Installation</h2>
+          <ol class="steps">
+            <li>
+              <h4>Copy the EA into MT5</h4>
+              <p>In MetaTrader 5 open <b>File → Open Data Folder</b>, then drop <code>antarctic_tactic.ex5</code> into <code>MQL5/Experts/</code>. Restart MT5 or right-click <b>Navigator → Refresh</b>.</p>
+            </li>
+            <li>
+              <h4>Show the markets</h4>
+              <p>Open <b>Market Watch</b> and make sure the six symbols you want to trade are listed (right-click → <b>Symbols</b>).</p>
+            </li>
+            <li>
+              <h4>Attach to one chart</h4>
+              <p>Drag <b>Antarctic Tactic</b> onto any chart. In the inputs, check each market's <b>Symbol</b> name and lot size, then tick <b>Allow Algo Trading</b> and enable the <b>Algo Trading</b> toolbar button.</p>
+            </li>
+            <li>
+              <h4>Check the Experts log</h4>
+              <p>On start-up the EA lists the markets and strategies it is trading, and names any symbol it couldn't find.</p>
+            </li>
+            <li>
+              <h4>Start small, on demo first</h4>
+              <p>The defaults are the tested configuration with the smallest lots. Run on a <b>demo account</b> first to confirm the symbols and times at your broker, then move to a small live account.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section class="doc-section" id="tester">
+          <h2>Backtesting it yourself</h2>
+          <ul class="feature-list">
+            <li>Use <b>"Every tick based on real ticks"</b>. Many brokers only have real tick history for indices and crypto from the last year or so.</li>
+            <li>Put the test on a <b>BTCUSD</b> chart: it trades every day, so the clock never stops and all markets get processed.</li>
+            <li>To leave a market out, set its symbol to <span class="mono">-</span> (an empty value is replaced by the default in the tester).</li>
+            <li>On a USD account, GER40 and JPN225 make the tester download EURUSD / USDJPY history for the currency conversion the first time; that can take a while.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="inputs">
+          <h2>Inputs reference</h2>
+          <p class="muted">Inputs are grouped as shown in the EA's settings dialog. Each market group has the same layout: symbol, its strategies' switches and their lot sizing.</p>
+
+          <h3>General</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Input</th><th>Default</th><th>In the dialog</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param">MagicNumber</span></td><td><span class="def">696969</span></td><td>Magic number</td></tr>
+                <tr><td><span class="param">BlockOpposite</span></td><td><span class="def">true</span></td><td>No swing trade against an open position</td></tr>
+                <tr><td><span class="param">FridayCancelPendingSwing</span></td><td><span class="def">true</span></td><td>Friday: delete swing orders</td></tr>
+                <tr><td><span class="param">FridayCloseOpenSwing</span></td><td><span class="def">false</span></td><td>Friday: close swing positions</td></tr>
+                <tr><td><span class="param">FridayHourSwing</span></td><td><span class="def">22</span></td><td>Friday: swing cutoff hour (server)</td></tr>
+                <tr><td><span class="param">FridayCancelPendingRange</span></td><td><span class="def">false</span></td><td>Friday: delete range orders</td></tr>
+                <tr><td><span class="param">FridayCloseOpenRange</span></td><td><span class="def">false</span></td><td>Friday: close range positions</td></tr>
+                <tr><td><span class="param">FridayHourRange</span></td><td><span class="def">22</span></td><td>Friday: range cutoff hour (server)</td></tr>
+                <tr><td><span class="param">SlippagePoints</span></td><td><span class="def">30</span></td><td>Max slippage (points)</td></tr>
+                <tr><td><span class="param">OrderComments</span></td><td><span class="def">true</span></td><td>Order comments</td></tr>
+                <tr><td><span class="param">LotOnlyUp</span></td><td><span class="def">false</span></td><td>Lots never shrink (size from peak balance)</td></tr>
+                <tr><td><span class="param">ShowDashboard</span></td><td><span class="def">true</span></td><td>Dashboard</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>XAUUSD</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Input</th><th>Default</th><th>In the dialog</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param">SymXAUUSD</span></td><td><span class="def">XAUUSD+</span></td><td>Symbol (- = off)</td></tr>
+                <tr><td><span class="param">SwingXAUUSD</span></td><td><span class="def">true</span></td><td>Swing: on</td></tr>
+                <tr><td><span class="param">SpinesXAUUSD</span></td><td><span class="def">1,2,3,4,5,6,7,8,9,10</span></td><td>Swing: spines</td></tr>
+                <tr><td><span class="param">LotModeXAUUSD</span></td><td><span class="def">Fixed lot</span></td><td>Swing: lot mode</td></tr>
+                <tr><td><span class="param">LotXAUUSD</span></td><td><span class="def">0.01</span></td><td>Swing: lot</td></tr>
+                <tr><td><span class="param">BalPerLotXAUUSD</span></td><td><span class="def">1000.0</span></td><td>Swing: balance per lot</td></tr>
+                <tr><td><span class="param">RiskXAUUSD</span></td><td><span class="def">0.25</span></td><td>Swing: risk %</td></tr>
+                <tr><td><span class="param">RiskMoneyXAUUSD</span></td><td><span class="def">10.0</span></td><td>Swing: risk money</td></tr>
+                <tr><td><span class="param">RangeXAUUSD</span></td><td><span class="def">true</span></td><td>Range: on</td></tr>
+                <tr><td><span class="param">RangesXAUUSD</span></td><td><span class="def">1,2</span></td><td>Range: ranges</td></tr>
+                <tr><td><span class="param">RangeLotModeXAUUSD</span></td><td><span class="def">Fixed lot</span></td><td>Range: lot mode</td></tr>
+                <tr><td><span class="param">RangeLotXAUUSD</span></td><td><span class="def">0.01</span></td><td>Range: lot</td></tr>
+                <tr><td><span class="param">RangeBalPerLotXAUUSD</span></td><td><span class="def">1000.0</span></td><td>Range: balance per lot</td></tr>
+                <tr><td><span class="param">RangeRiskXAUUSD</span></td><td><span class="def">0.25</span></td><td>Range: risk %</td></tr>
+                <tr><td><span class="param">RangeRiskMoneyXAUUSD</span></td><td><span class="def">10.0</span></td><td>Range: risk money</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>BTCUSD</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Input</th><th>Default</th><th>In the dialog</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param">SymBTCUSD</span></td><td><span class="def">BTCUSD</span></td><td>Symbol (- = off)</td></tr>
+                <tr><td><span class="param">SwingBTCUSD</span></td><td><span class="def">true</span></td><td>Swing: on</td></tr>
+                <tr><td><span class="param">SpinesBTCUSD</span></td><td><span class="def">1,2,3,4,5,6,7,8,9,10</span></td><td>Swing: spines</td></tr>
+                <tr><td><span class="param">LotModeBTCUSD</span></td><td><span class="def">Fixed lot</span></td><td>Swing: lot mode</td></tr>
+                <tr><td><span class="param">LotBTCUSD</span></td><td><span class="def">0.01</span></td><td>Swing: lot</td></tr>
+                <tr><td><span class="param">BalPerLotBTCUSD</span></td><td><span class="def">1000.0</span></td><td>Swing: balance per lot</td></tr>
+                <tr><td><span class="param">RiskBTCUSD</span></td><td><span class="def">0.25</span></td><td>Swing: risk %</td></tr>
+                <tr><td><span class="param">RiskMoneyBTCUSD</span></td><td><span class="def">10.0</span></td><td>Swing: risk money</td></tr>
+                <tr><td><span class="param">RangeBTCUSD</span></td><td><span class="def">true</span></td><td>Range: on</td></tr>
+                <tr><td><span class="param">RangesBTCUSD</span></td><td><span class="def">1,2</span></td><td>Range: ranges</td></tr>
+                <tr><td><span class="param">RangeLotModeBTCUSD</span></td><td><span class="def">Fixed lot</span></td><td>Range: lot mode</td></tr>
+                <tr><td><span class="param">RangeLotBTCUSD</span></td><td><span class="def">0.01</span></td><td>Range: lot</td></tr>
+                <tr><td><span class="param">RangeBalPerLotBTCUSD</span></td><td><span class="def">1000.0</span></td><td>Range: balance per lot</td></tr>
+                <tr><td><span class="param">RangeRiskBTCUSD</span></td><td><span class="def">0.25</span></td><td>Range: risk %</td></tr>
+                <tr><td><span class="param">RangeRiskMoneyBTCUSD</span></td><td><span class="def">10.0</span></td><td>Range: risk money</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>NAS100</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Input</th><th>Default</th><th>In the dialog</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param">SymNAS100</span></td><td><span class="def">NAS100</span></td><td>Symbol (- = off)</td></tr>
+                <tr><td><span class="param">RangeNAS100</span></td><td><span class="def">true</span></td><td>Range: on</td></tr>
+                <tr><td><span class="param">RangesNAS100</span></td><td><span class="def">1</span></td><td>Range: ranges</td></tr>
+                <tr><td><span class="param">RangeLotModeNAS100</span></td><td><span class="def">Fixed lot</span></td><td>Range: lot mode</td></tr>
+                <tr><td><span class="param">RangeLotNAS100</span></td><td><span class="def">0.1</span></td><td>Range: lot</td></tr>
+                <tr><td><span class="param">RangeBalPerLotNAS100</span></td><td><span class="def">1000.0</span></td><td>Range: balance per lot</td></tr>
+                <tr><td><span class="param">RangeRiskNAS100</span></td><td><span class="def">0.25</span></td><td>Range: risk %</td></tr>
+                <tr><td><span class="param">RangeRiskMoneyNAS100</span></td><td><span class="def">10.0</span></td><td>Range: risk money</td></tr>
+                <tr><td><span class="param">DipNAS100</span></td><td><span class="def">true</span></td><td>BuyTheDip: on</td></tr>
+                <tr><td><span class="param">DipRsiNAS100</span></td><td><span class="def">15.0</span></td><td>BuyTheDip: buy if yesterday&#x27;s RSI(2) below</td></tr>
+                <tr><td><span class="param">DipLotModeNAS100</span></td><td><span class="def">Fixed lot</span></td><td>BuyTheDip: lot mode</td></tr>
+                <tr><td><span class="param">DipLotNAS100</span></td><td><span class="def">0.1</span></td><td>BuyTheDip: lot</td></tr>
+                <tr><td><span class="param">DipRiskMoneyNAS100</span></td><td><span class="def">2500.0</span></td><td>BuyTheDip: money risked (index to 0)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>USDJPY</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Input</th><th>Default</th><th>In the dialog</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param">SymUSDJPY</span></td><td><span class="def">USDJPY+</span></td><td>Symbol (- = off)</td></tr>
+                <tr><td><span class="param">RangeUSDJPY</span></td><td><span class="def">true</span></td><td>Range: on</td></tr>
+                <tr><td><span class="param">RangesUSDJPY</span></td><td><span class="def">1</span></td><td>Range: ranges</td></tr>
+                <tr><td><span class="param">RangeLotModeUSDJPY</span></td><td><span class="def">Fixed lot</span></td><td>Range: lot mode</td></tr>
+                <tr><td><span class="param">RangeLotUSDJPY</span></td><td><span class="def">0.1</span></td><td>Range: lot</td></tr>
+                <tr><td><span class="param">RangeBalPerLotUSDJPY</span></td><td><span class="def">1000.0</span></td><td>Range: balance per lot</td></tr>
+                <tr><td><span class="param">RangeRiskUSDJPY</span></td><td><span class="def">0.25</span></td><td>Range: risk %</td></tr>
+                <tr><td><span class="param">RangeRiskMoneyUSDJPY</span></td><td><span class="def">10.0</span></td><td>Range: risk money</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>GER40</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Input</th><th>Default</th><th>In the dialog</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param">SymGER40</span></td><td><span class="def">GER40</span></td><td>Symbol (- = off)</td></tr>
+                <tr><td><span class="param">RangeGER40</span></td><td><span class="def">true</span></td><td>Range: on</td></tr>
+                <tr><td><span class="param">RangesGER40</span></td><td><span class="def">1</span></td><td>Range: ranges</td></tr>
+                <tr><td><span class="param">RangeLotModeGER40</span></td><td><span class="def">Fixed lot</span></td><td>Range: lot mode</td></tr>
+                <tr><td><span class="param">RangeLotGER40</span></td><td><span class="def">0.1</span></td><td>Range: lot</td></tr>
+                <tr><td><span class="param">RangeBalPerLotGER40</span></td><td><span class="def">1000.0</span></td><td>Range: balance per lot</td></tr>
+                <tr><td><span class="param">RangeRiskGER40</span></td><td><span class="def">0.25</span></td><td>Range: risk %</td></tr>
+                <tr><td><span class="param">RangeRiskMoneyGER40</span></td><td><span class="def">10.0</span></td><td>Range: risk money</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>JPN225</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Input</th><th>Default</th><th>In the dialog</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param">SymJPN225</span></td><td><span class="def">Nikkei225</span></td><td>Symbol (- = off)</td></tr>
+                <tr><td><span class="param">RangeJPN225</span></td><td><span class="def">true</span></td><td>Range: on</td></tr>
+                <tr><td><span class="param">RangesJPN225</span></td><td><span class="def">1</span></td><td>Range: ranges</td></tr>
+                <tr><td><span class="param">RangeLotModeJPN225</span></td><td><span class="def">Fixed lot</span></td><td>Range: lot mode</td></tr>
+                <tr><td><span class="param">RangeLotJPN225</span></td><td><span class="def">10.0</span></td><td>Range: lot</td></tr>
+                <tr><td><span class="param">RangeBalPerLotJPN225</span></td><td><span class="def">1000.0</span></td><td>Range: balance per lot</td></tr>
+                <tr><td><span class="param">RangeRiskJPN225</span></td><td><span class="def">0.25</span></td><td>Range: risk %</td></tr>
+                <tr><td><span class="param">RangeRiskMoneyJPN225</span></td><td><span class="def">10.0</span></td><td>Range: risk money</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>News filter</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Input</th><th>Default</th><th>In the dialog</th></tr></thead>
+              <tbody>
+                <tr><td><span class="param">NewsFilter</span></td><td><span class="def">false</span></td><td>News filter: on</td></tr>
+                <tr><td><span class="param">NewsClosePositions</span></td><td><span class="def">false</span></td><td>Close positions before news</td></tr>
+                <tr><td><span class="param">NewsMinutesBefore</span></td><td><span class="def">30</span></td><td>Minutes before</td></tr>
+                <tr><td><span class="param">NewsMinutesAfter</span></td><td><span class="def">30</span></td><td>Minutes after</td></tr>
+                <tr><td><span class="param">NewsCPI</span></td><td><span class="def">true</span></td><td>CPI</td></tr>
+                <tr><td><span class="param">NewsNFP</span></td><td><span class="def">true</span></td><td>NFP</td></tr>
+                <tr><td><span class="param">NewsFOMC</span></td><td><span class="def">true</span></td><td>FOMC</td></tr>
+                <tr><td><span class="param">NewsAllHigh</span></td><td><span class="def">false</span></td><td>All high-impact USD news</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+        </section>
+
+        <section class="doc-section" id="risk">
+          <h2>Risk warning</h2>
+          <div class="callout danger">
+            <div class="ico">⚠️</div>
+            <div>
+              <h4>This EA trades six leveraged markets at once</h4>
+              <p>It carries a <b>real risk of loss</b>, up to and including the entire account. Read this section before using it with real money.</p>
+            </div>
+          </div>
+          <ul class="feature-list">
+            <li><b>Many strategies can hold positions at the same time</b>, across several markets, so total exposure can be many times a single trade.</li>
+            <li><b>BuyTheDip has no stop loss.</b> A large intraday fall in the Nasdaq hits it in full until the same-day close. Size it for a bad day.</li>
+            <li><b>Gaps and fast markets</b> can fill stops worse than planned; the slippage guard limits, but cannot remove, that risk.</li>
+            <li><b>Past performance and backtests do not guarantee future results.</b> Most settings were chosen on recent data; the older-data checks are weaker than the headline backtest.</li>
+            <li>Run on a <b>demo</b> account first, use money you can afford to lose and keep lots small relative to your balance.</li>
+          </ul>
+          <p class="muted">
+            Trading leveraged products is high-risk and may not be suitable for everyone. You use this
+            EA entirely at your own risk; the author accepts no liability for any losses.
+          </p>
+        </section>
+
+        <div class="callout info" style="margin-top:36px;">
+          <div class="ico">💬</div>
+          <div>
+            <h4>Questions?</h4>
+            <p>Reach the author directly on Telegram: <a href="https://t.me/trikohung" target="_blank" rel="noopener">t.me/trikohung</a>. Updates are free for all buyers.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="index.html">
+          <img src="assets/img/logo.png" alt="CuteCat Trading logo">
+          <span>Cute<b>Cat</b> Trading</span>
+        </a>
+        <div class="muted"><a href="https://t.me/trikohung" target="_blank" rel="noopener">t.me/trikohung</a></div>
+      </div>
+      <p class="footer-disclaimer">
+        Risk warning: Antarctic Tactic trades several leveraged markets at once, and its NAS100 BuyTheDip trade has no
+        stop loss. It can lose money, including the entire account balance. Backtests are illustrative only and do not
+        guarantee future results. You use this tool entirely at your own risk.
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antarctic Tactic · XAUUSD — Strategy guide | CuteCat Trading</title>
+  <meta name="description" content="How Antarctic Tactic trades XAUUSD (Gold): strategies, ranges, stop losses, trailing, exits and backtest results.">
+  <link rel="icon" href="assets/img/antarctic-tactic.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-ea="antarctic">
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <img src="assets/img/logo.png" alt="CuteCat Trading logo">
+        <span>Cute<b>Cat</b> Trading</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html#eas">Expert Advisors</a>
+        <a href="newsman.html">Newsman</a>
+        <a href="twin-reaper.html">Twin Reaper Engine</a>
+        <a href="catcare.html">CatCare</a>
+        <a href="antarctic-tactic.html">Antarctic Tactic</a>
+        <a class="cta" href="https://t.me/trikohung" target="_blank" rel="noopener">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container crumb">
+    <a href="index.html">Home</a> / <a href="index.html#eas">Expert Advisors</a> / <a href="antarctic-tactic.html">Antarctic Tactic</a> / XAUUSD
+  </div>
+
+  <section class="container ea-hero">
+    <div class="emblem"><img src="assets/img/antarctic/badges/xauusd.svg" alt="XAUUSD badge" style="width:70%;"></div>
+    <div>
+      <div class="eyebrow">Antarctic Tactic · market guide</div>
+      <h1>XAUUSD <span class="muted" style="font-weight:600;font-size:0.6em;">Gold</span></h1>
+      <p class="lead">Gold carries most of the EA's profit. It runs the most strategies: <b>ten swing-breakout spines</b> and <b>two session range breakouts</b>, all at 0.01 lot by default.</p>
+      <div class="hero-actions" style="justify-content:flex-start;">
+        <a class="btn btn-primary" href="antarctic-tactic.html#strategies">← Back to the manual</a>
+        <a class="btn btn-ghost" href="https://t.me/trikohung" target="_blank" rel="noopener">Ask on Telegram</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container doc">
+    <div class="doc-grid">
+      <aside class="toc">
+        <div class="toc-title">On this page</div>
+        <a href="#overview">Overview</a><a href="#swing">Swing breakouts</a><a href="#range1">Range #1</a><a href="#range2">Range #2</a><a href="#backtest">Backtest</a><a href="#settings">Settings</a>
+        <div class="toc-title" style="margin-top:22px;">Other markets</div>
+        <a href="antarctic-btcusd.html">BTCUSD</a><a href="antarctic-nas100.html">NAS100</a><a href="antarctic-usdjpy.html">USDJPY</a><a href="antarctic-ger40.html">GER40</a><a href="antarctic-jpn225.html">JPN225</a>
+      </aside>
+      <div class="doc-content">
+
+<section class="doc-section" id="overview"><h2>Overview</h2>
+<div class="grid-3" style="margin:18px 0 8px 0;"><div class="card stat"><div class="num">+$7,246</div><div class="muted">net at 0.01 lot · 64% of the EA's total</div></div><div class="card stat"><div class="num">1.97</div><div class="muted">profit factor · 1,358 trades</div></div><div class="card stat"><div class="num">15 / 16</div><div class="muted">profitable months · closed DD $474</div></div></div>
+<p class="muted">MetaTrader 5, every tick based on real ticks, Vantage, Sep 1, 2025 – Dec 10, 2026, all six markets in one $10,000 account with default inputs. Typical stop distances are measured from the orders of that run.</p>
+<div class="callout info"><div class="ico">🕐</div><div><h4>Times are broker server time</h4><p>All times on this page are <b>server time on a GMT+2 / GMT+3 broker</b> (New York + 7 hours, midnight = the New York 17:00 rollover), the clock the EA runs on. In New York time, subtract 7 hours.</p></div></div>
+</section>
+
+<section class="doc-section" id="swing"><h2>Swing breakouts: 10 spines</h2>
+<p>Six quick spines (three buys, three sells) take small, fast moves through recent H1 highs and lows with a tight stop
+and an early profit lock; two medium and two big spines use wider stops for larger moves. Distances are in gold points
+(on a 2-decimal XAUUSD 1 point = $0.01 per ounce, so 220 points = <b>$2.20 per 0.01 lot</b>).</p>
+<ul class="feature-list">
+<li><b>Swing level.</b> On every new H1 bar the spine looks for recent H1 swing highs (buy spines) or lows (sell spines): a bar whose high is above the highs of a set number of older <i>and</i> newer bars. It keeps the newest few levels that price hasn't traded through yet.</li>
+<li><b>Entry.</b> A stop order sits just <i>inside</i> the swing level nearest to price (a small % of price before the level), so it fills as price pushes into the old high / low.</li>
+<li><b>Stop and target</b> are attached to the order, so the broker holds them from the first tick.</li>
+<li><b>Profit lock (trailing).</b> Once the trade is a set distance in profit, the stop locks the larger of (a) a share of the best move and (b) the best price minus a trailing distance. It only ever tightens.</li>
+<li><b>Re-arming.</b> After an exit the spine waits for the next M15 bar before it places a new order. One position per spine at a time.</li>
+<li><b>Guards.</b> By default no swing order is placed against an open swing position in the other direction, and swing orders are cancelled on Friday from 22:00. The optional news filter pauses the swing spines around US news.</li>
+</ul>
+<h4>Entry, stop and target per spine</h4>
+<div class="table-wrap"><table><thead><tr><th>Spine</th><th>Kind</th><th>Swing bars</th><th>Entry inside</th><th>Stop loss</th><th>Take profit</th></tr></thead><tbody>
+<tr><td>#1</td><td>quick buy</td><td>26 / 20</td><td>0.056%</td><td>220 pts ($2.20)</td><td>1400 pts ($14.00)</td></tr>
+<tr><td>#2</td><td>quick buy</td><td>7 / 14</td><td>0.046%</td><td>220 pts ($2.20)</td><td>2100 pts ($21.00)</td></tr>
+<tr><td>#3</td><td>quick buy</td><td>20 / 20</td><td>0.053%</td><td>230 pts ($2.30)</td><td>1400 pts ($14.00)</td></tr>
+<tr><td>#4</td><td>quick sell</td><td>20 / 14</td><td>0.063%</td><td>180 pts ($1.80)</td><td>1600 pts ($16.00)</td></tr>
+<tr><td>#5</td><td>quick sell</td><td>26 / 14</td><td>0.051%</td><td>200 pts ($2.00)</td><td>1400 pts ($14.00)</td></tr>
+<tr><td>#6</td><td>quick sell</td><td>10 / 10</td><td>0.053%</td><td>210 pts ($2.10)</td><td>1300 pts ($13.00)</td></tr>
+<tr><td>#7</td><td>medium buy</td><td>20 / 25</td><td>0.050%</td><td>600 pts ($6.00)</td><td>3000 pts ($30.00)</td></tr>
+<tr><td>#8</td><td>medium sell</td><td>35 / 10</td><td>0.075%</td><td>900 pts ($9.00)</td><td>2500 pts ($25.00)</td></tr>
+<tr><td>#9</td><td>big buy</td><td>40 / 30</td><td>0.050%</td><td>800 pts ($8.00)</td><td>2500 pts ($25.00)</td></tr>
+<tr><td>#10</td><td>big sell</td><td>90 / 20</td><td>0.100%</td><td>400 pts ($4.00)</td><td>3000 pts ($30.00)</td></tr>
+</tbody></table></div>
+<p class="muted">Swing bars = how many older / newer H1 bars the swing high or low must beat. Money in brackets = per 0.01 lot.</p>
+<h4>Profit lock (trailing)</h4>
+<div class="table-wrap"><table><thead><tr><th>Spines</th><th>Starts at</th><th>Then the stop locks</th></tr></thead><tbody>
+<tr><td>#1 – #6 quick</td><td>+100 pts ($1.00)</td><td>the larger of 50% of the best move and best − 145 pts</td></tr>
+<tr><td>#7 – #8 medium</td><td>+800 pts ($8.00)</td><td>best − 300 pts</td></tr>
+<tr><td>#9 – #10 big</td><td>+1,250 pts ($12.50)</td><td>best − 500 pts</td></tr>
+</tbody></table></div>
+<h4>Results per spine</h4>
+<div class="table-wrap"><table><thead><tr><th>Spine</th><th>Kind</th><th>Trades</th><th>Win rate</th><th>Profit factor</th><th>Net (0.01 lot)</th></tr></thead><tbody>
+<tr><td>#1</td><td>quick buy</td><td>79</td><td>89%</td><td>10.60</td><td>+$206</td></tr>
+<tr><td>#2</td><td>quick buy</td><td>147</td><td>73%</td><td>3.10</td><td>+$223</td></tr>
+<tr><td>#3</td><td>quick buy</td><td>88</td><td>84%</td><td>6.62</td><td>+$220</td></tr>
+<tr><td>#4</td><td>quick sell</td><td>82</td><td>77%</td><td>6.35</td><td>+$209</td></tr>
+<tr><td>#5</td><td>quick sell</td><td>73</td><td>73%</td><td>2.37</td><td>+$107</td></tr>
+<tr><td>#6</td><td>quick sell</td><td>158</td><td>74%</td><td>3.88</td><td>+$265</td></tr>
+<tr><td>#7</td><td>medium buy</td><td>77</td><td>69%</td><td>2.87</td><td>+$283</td></tr>
+<tr><td>#8</td><td>medium sell</td><td>85</td><td>75%</td><td>2.95</td><td>+$365</td></tr>
+<tr><td>#9</td><td>big buy</td><td>48</td><td>77%</td><td>5.13</td><td>+$345</td></tr>
+<tr><td>#10</td><td>big sell</td><td>50</td><td>54%</td><td>3.47</td><td>+$239</td></tr>
+</tbody></table></div>
+<p class="muted">Sep 2025 – Dec 2026. Quick spines usually close within minutes (average hold 1 – 4 min); medium and big ones hold for tens of minutes on average.</p></section>
+
+<section class="doc-section" id="range1"><h2>Range #1: Asian range, London breakout</h2>
+<p>Gold often spends the late Asian session in a tight box and breaks it once Europe arrives. Range #1 measures that box
+and trades the first real break, only with the daily trend.</p>
+<div class="table-wrap"><table class="kv"><tbody>
+<tr><td><b>Range</b></td><td>M5 high / low 04:00 – 07:00 (Asian session)</td></tr>
+<tr><td><b>Filter</b></td><td>range at most 0.5 × D1 ATR(14), otherwise no trade today</td></tr>
+<tr><td><b>Signal</b></td><td>the first M5 bar that <b>closes</b> beyond the range between 07:00 and 12:00 (covers the London open); the day's only signal</td></tr>
+<tr><td><b>Trend</b></td><td>buys only above the daily SMA(50), sells only below it</td></tr>
+<tr><td><b>Entry</b></td><td>market order at the next M5 bar</td></tr>
+<tr><td><b>Stop loss</b></td><td>1.5 × H1 ATR(50) · typical <b>0.61% of price</b> (middle half of trades 0.51 – 0.71%), about $26 per 0.01 lot at gold $4,300</td></tr>
+<tr><td><b>Take profit</b></td><td>9 × H1 ATR(50) · typical 3.7% of price</td></tr>
+<tr><td><b>Trailing</b></td><td>once 3.3 × ATR in profit, the stop moves to entry + 0.3 × ATR (a winner can't become a loser)</td></tr>
+<tr><td><b>Exit</b></td><td>07:00 the next trading day (Friday → Monday) if the stop or target hasn't been hit</td></tr>
+<tr><td><b>Result</b></td><td>150 trades · 49% win · PF 2.26 · +$2,579 at 0.01 lot</td></tr>
+</tbody></table></div></section>
+
+<section class="doc-section" id="range2"><h2>Range #2: early-morning straddle</h2>
+<p>A plain straddle around the early Asian range: the first break in either direction is traded, with a fixed 1% stop
+and a mid-day exit.</p>
+<div class="table-wrap"><table class="kv"><tbody>
+<tr><td><b>Range</b></td><td>M1 high / low 03:05 – 06:35</td></tr>
+<tr><td><b>Orders</b></td><td>at 06:35 a buy stop at the high and a sell stop at the low; the first fill deletes the other (one trade a day); a side price has already passed is skipped</td></tr>
+<tr><td><b>Filter</b></td><td>none</td></tr>
+<tr><td><b>Stop loss</b></td><td>1% of the entry price · about $43 per 0.01 lot at gold $4,300</td></tr>
+<tr><td><b>Take profit / trailing</b></td><td>none: the trade runs to the time exit</td></tr>
+<tr><td><b>Exit</b></td><td>unfilled orders removed and the position closed at 18:55</td></tr>
+<tr><td><b>Result</b></td><td>321 trades · 53% win · PF 1.49 · +$2,205 at 0.01 lot</td></tr>
+</tbody></table></div>
+<p class="muted">Range #1 and #2 are independent: both can hold a position on the same day.</p></section>
+
+<section class="doc-section" id="backtest"><h2>Backtest</h2>
+<figure><a href="assets/img/antarctic/1_xauusd.png" target="_blank" rel="noopener"><img src="assets/img/antarctic/1_xauusd.png" alt="Antarctic Tactic XAUUSD backtest" loading="lazy"></a>
+<figcaption>XAUUSD inside the all-markets backtest. Click to open full size.</figcaption></figure>
+<div class="callout warn"><div class="ico">📉</div><div><p>Backtests are <b>illustrative only</b>. Most settings were chosen with this period in view; expect live results well below it.</p></div></div>
+</section>
+
+<section class="doc-section" id="settings"><h2>Settings for XAUUSD</h2>
+<p>The <b>XAUUSD</b> group in the EA's inputs. Set the symbol to your broker's name, or to <span class="mono">-</span> to switch the market off.</p>
+<div class="table-wrap"><table><thead><tr><th>Input</th><th>Default</th><th>In the dialog</th></tr></thead><tbody>
+<tr><td><span class="param">SymXAUUSD</span></td><td><span class="def">XAUUSD+</span></td><td>Symbol (- = off)</td></tr>
+<tr><td><span class="param">SwingXAUUSD</span></td><td><span class="def">true</span></td><td>Swing: on</td></tr>
+<tr><td><span class="param">SpinesXAUUSD</span></td><td><span class="def">1,2,3,4,5,6,7,8,9,10</span></td><td>Swing: spines</td></tr>
+<tr><td><span class="param">LotModeXAUUSD</span></td><td><span class="def">Fixed lot</span></td><td>Swing: lot mode</td></tr>
+<tr><td><span class="param">LotXAUUSD</span></td><td><span class="def">0.01</span></td><td>Swing: lot</td></tr>
+<tr><td><span class="param">BalPerLotXAUUSD</span></td><td><span class="def">1000.0</span></td><td>Swing: balance per lot</td></tr>
+<tr><td><span class="param">RiskXAUUSD</span></td><td><span class="def">0.25</span></td><td>Swing: risk %</td></tr>
+<tr><td><span class="param">RiskMoneyXAUUSD</span></td><td><span class="def">10.0</span></td><td>Swing: risk money</td></tr>
+<tr><td><span class="param">RangeXAUUSD</span></td><td><span class="def">true</span></td><td>Range: on</td></tr>
+<tr><td><span class="param">RangesXAUUSD</span></td><td><span class="def">1,2</span></td><td>Range: ranges</td></tr>
+<tr><td><span class="param">RangeLotModeXAUUSD</span></td><td><span class="def">Fixed lot</span></td><td>Range: lot mode</td></tr>
+<tr><td><span class="param">RangeLotXAUUSD</span></td><td><span class="def">0.01</span></td><td>Range: lot</td></tr>
+<tr><td><span class="param">RangeBalPerLotXAUUSD</span></td><td><span class="def">1000.0</span></td><td>Range: balance per lot</td></tr>
+<tr><td><span class="param">RangeRiskXAUUSD</span></td><td><span class="def">0.25</span></td><td>Range: risk %</td></tr>
+<tr><td><span class="param">RangeRiskMoneyXAUUSD</span></td><td><span class="def">10.0</span></td><td>Range: risk money</td></tr>
+</tbody></table></div>
+<p class="muted">Every protective feature of the EA (slippage guard, holiday and session-end handling, margin check) applies here too: see the <a href="antarctic-tactic.html#management">trade management</a> section of the manual.</p>
+</section>
+
+<p style="margin-top:28px;">Other markets: <a href="antarctic-btcusd.html">BTCUSD</a> · <a href="antarctic-nas100.html">NAS100</a> · <a href="antarctic-usdjpy.html">USDJPY</a> · <a href="antarctic-ger40.html">GER40</a> · <a href="antarctic-jpn225.html">JPN225</a></p>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="index.html">
+          <img src="assets/img/logo.png" alt="CuteCat Trading logo">
+          <span>Cute<b>Cat</b> Trading</span>
+        </a>
+        <div class="muted"><a href="https://t.me/trikohung" target="_blank" rel="noopener">t.me/trikohung</a></div>
+      </div>
+      <p class="footer-disclaimer">
+        Risk warning: Antarctic Tactic trades several leveraged markets at once, and its NAS100 BuyTheDip trade has no
+        stop loss. It can lose money, including the entire account balance. Backtests are illustrative only and do not
+        guarantee future results. You use this tool entirely at your own risk.
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>

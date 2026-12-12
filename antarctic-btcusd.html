@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antarctic Tactic · BTCUSD — Strategy guide | CuteCat Trading</title>
+  <meta name="description" content="How Antarctic Tactic trades BTCUSD (Bitcoin): strategies, ranges, stop losses, trailing, exits and backtest results.">
+  <link rel="icon" href="assets/img/antarctic-tactic.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-ea="antarctic">
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <img src="assets/img/logo.png" alt="CuteCat Trading logo">
+        <span>Cute<b>Cat</b> Trading</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html#eas">Expert Advisors</a>
+        <a href="newsman.html">Newsman</a>
+        <a href="twin-reaper.html">Twin Reaper Engine</a>
+        <a href="catcare.html">CatCare</a>
+        <a href="antarctic-tactic.html">Antarctic Tactic</a>
+        <a class="cta" href="https://t.me/trikohung" target="_blank" rel="noopener">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container crumb">
+    <a href="index.html">Home</a> / <a href="index.html#eas">Expert Advisors</a> / <a href="antarctic-tactic.html">Antarctic Tactic</a> / BTCUSD
+  </div>
+
+  <section class="container ea-hero">
+    <div class="emblem"><img src="assets/img/antarctic/badges/btcusd.svg" alt="BTCUSD badge" style="width:70%;"></div>
+    <div>
+      <div class="eyebrow">Antarctic Tactic · market guide</div>
+      <h1>BTCUSD <span class="muted" style="font-weight:600;font-size:0.6em;">Bitcoin</span></h1>
+      <p class="lead">Bitcoin runs <b>ten swing spines</b> whose distances scale with its volatility, plus <b>two range breakouts</b>. It trades every day, weekends included, with the highest win rate of the EA.</p>
+      <div class="hero-actions" style="justify-content:flex-start;">
+        <a class="btn btn-primary" href="antarctic-tactic.html#strategies">← Back to the manual</a>
+        <a class="btn btn-ghost" href="https://t.me/trikohung" target="_blank" rel="noopener">Ask on Telegram</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container doc">
+    <div class="doc-grid">
+      <aside class="toc">
+        <div class="toc-title">On this page</div>
+        <a href="#overview">Overview</a><a href="#swing">Swing breakouts</a><a href="#range1">Range #1</a><a href="#range2">Range #2</a><a href="#backtest">Backtest</a><a href="#settings">Settings</a>
+        <div class="toc-title" style="margin-top:22px;">Other markets</div>
+        <a href="antarctic-xauusd.html">XAUUSD</a><a href="antarctic-nas100.html">NAS100</a><a href="antarctic-usdjpy.html">USDJPY</a><a href="antarctic-ger40.html">GER40</a><a href="antarctic-jpn225.html">JPN225</a>
+      </aside>
+      <div class="doc-content">
+
+<section class="doc-section" id="overview"><h2>Overview</h2>
+<div class="grid-3" style="margin:18px 0 8px 0;"><div class="card stat"><div class="num">+$1,405</div><div class="muted">net at 0.01 lot · 12% of the EA's total</div></div><div class="card stat"><div class="num">1.44</div><div class="muted">profit factor · 2,313 trades</div></div><div class="card stat"><div class="num">74%</div><div class="muted">win rate · closed DD $84</div></div></div>
+<p class="muted">MetaTrader 5, every tick based on real ticks, Vantage, Sep 1, 2025 – Dec 10, 2026, all six markets in one $10,000 account with default inputs. Typical stop distances are measured from the orders of that run.</p>
+<div class="callout info"><div class="ico">🕐</div><div><h4>Times are broker server time</h4><p>All times on this page are <b>server time on a GMT+2 / GMT+3 broker</b> (New York + 7 hours, midnight = the New York 17:00 rollover), the clock the EA runs on. In New York time, subtract 7 hours.</p></div></div>
+</section>
+
+<section class="doc-section" id="swing"><h2>Swing breakouts: 10 spines</h2>
+<p>Bitcoin's price and volatility change a lot over time, so its spines don't use fixed points. Every distance is in a
+<b>unit</b> fixed when the order is placed: <b>VR</b> = 0.4856% of price (about $390 at BTC $80,000), or <b>ATR</b> =
+the H1 ATR(14) at that moment. Besides the profit lock, the spines use three extra exits:</p>
+<ul class="feature-list">
+<li><b>Break-even:</b> once the trade is far enough ahead, the stop moves to entry + 0.05 unit.</li>
+<li><b>Stale exit:</b> closed if the best move is still small a set time after the fill (the breakout didn't follow through).</li>
+<li><b>Max hold:</b> closed after a set time (1 or 8 hours) whatever happens.</li>
+</ul>
+<ul class="feature-list">
+<li><b>Swing level.</b> On every new H1 bar the spine looks for recent H1 swing highs (buy spines) or lows (sell spines): a bar whose high is above the highs of a set number of older <i>and</i> newer bars. It keeps the newest few levels that price hasn't traded through yet.</li>
+<li><b>Entry.</b> A stop order sits just <i>inside</i> the swing level nearest to price (a small % of price before the level), so it fills as price pushes into the old high / low.</li>
+<li><b>Stop and target</b> are attached to the order, so the broker holds them from the first tick.</li>
+<li><b>Profit lock (trailing).</b> Once the trade is a set distance in profit, the stop locks the larger of (a) a share of the best move and (b) the best price minus a trailing distance. It only ever tightens.</li>
+<li><b>Re-arming.</b> After an exit the spine waits for the next M15 bar before it places a new order. One position per spine at a time.</li>
+<li><b>Guards.</b> By default no swing order is placed against an open swing position in the other direction, and swing orders are cancelled on Friday from 22:00. The optional news filter pauses the swing spines around US news.</li>
+</ul>
+<h4>Entry, stop and target per spine</h4>
+<div class="table-wrap"><table><thead><tr><th>Spine</th><th>Kind</th><th>Swing bars</th><th>Entry inside</th><th>Stop loss</th><th>Take profit</th></tr></thead><tbody>
+<tr><td>#1</td><td>quick buy</td><td>26 / 20</td><td>0.032%</td><td>0.55 VR</td><td>1.67 VR</td></tr>
+<tr><td>#2</td><td>quick buy</td><td>5 / 14</td><td>0.031%</td><td>0.70 VR</td><td>1.01 VR</td></tr>
+<tr><td>#3</td><td>quick buy</td><td>10 / 25</td><td>0.028%</td><td>0.70 VR</td><td>1.67 VR</td></tr>
+<tr><td>#4</td><td>quick sell</td><td>26 / 5</td><td>0.034%</td><td>0.79 ATR</td><td>1.21 ATR</td></tr>
+<tr><td>#5</td><td>quick sell</td><td>20 / 30</td><td>0.048%</td><td>0.75 ATR</td><td>1.28 ATR</td></tr>
+<tr><td>#6</td><td>quick sell</td><td>5 / 25</td><td>0.046%</td><td>0.65 VR</td><td>1.97 VR</td></tr>
+<tr><td>#7</td><td>quick sell</td><td>5 / 7</td><td>0.031%</td><td>0.48 VR</td><td>1.55 VR</td></tr>
+<tr><td>#8</td><td>quick sell</td><td>14 / 10</td><td>0.064%</td><td>0.82 VR</td><td>0.85 VR</td></tr>
+<tr><td>#9</td><td>medium buy</td><td>20 / 10</td><td>0.224%</td><td>1.08 ATR</td><td>none</td></tr>
+<tr><td>#10</td><td>big sell</td><td>75 / 40</td><td>0.138%</td><td>1.28 VR</td><td>3.10 VR</td></tr>
+</tbody></table></div>
+<p class="muted">Swing bars = how many older / newer H1 bars the swing high or low must beat.</p>
+<h4>Profit lock and extra exits</h4>
+<div class="table-wrap"><table><thead><tr><th>Spine</th><th>Lock (50% = also locks half the best move), break-even, stale exit, max hold</th></tr></thead><tbody>
+<tr><td>#1</td><td>from +0.03 VR: 50% or best − 0.24 VR<br>break-even at 0.55 VR<br>stale exit < 0.77 VR after 2 h</td></tr>
+<tr><td>#2</td><td>from +0.04 VR: 50% or best − 0.18 VR<br>break-even at 0.62 VR<br>stale < 0.23 VR after 1 h<br>max hold 1 h</td></tr>
+<tr><td>#3</td><td>from +0.11 VR: 50% or best − 0.06 VR<br>break-even at 0.58 VR<br>stale < 0.46 VR after 15 min</td></tr>
+<tr><td>#4</td><td>from +0.05 ATR: 50% or best − 0.23 ATR<br>break-even at 0.63 ATR<br>stale < 0.37 ATR after 30 min</td></tr>
+<tr><td>#5</td><td>from +0.04 ATR: 50% or best − 0.24 ATR<br>break-even at 0.64 ATR<br>max hold 1 h</td></tr>
+<tr><td>#6</td><td>from +0.06 VR: 50% or best − 0.05 VR<br>break-even at 0.64 VR<br>stale < 0.39 VR after 2 h</td></tr>
+<tr><td>#7</td><td>from +0.05 VR: 50% or best − 0.10 VR<br>break-even at 0.60 VR<br>max hold 1 h</td></tr>
+<tr><td>#8</td><td>from +0.05 VR: 50% or best − 0.06 VR<br>break-even at 0.69 VR<br>stale < 0.40 VR after 2 h<br>max hold 8 h</td></tr>
+<tr><td>#9</td><td>from +0.43 ATR: best − 0.38 ATR<br>break-even at 0.63 ATR<br>max hold 8 h</td></tr>
+<tr><td>#10</td><td>from +0.89 VR: best − 0.30 VR<br>break-even at 0.55 VR</td></tr>
+</tbody></table></div>
+<h4>Results per spine</h4>
+<div class="table-wrap"><table><thead><tr><th>Spine</th><th>Kind</th><th>Trades</th><th>Win rate</th><th>Profit factor</th><th>Net (0.01 lot)</th></tr></thead><tbody>
+<tr><td>#1</td><td>quick buy</td><td>104</td><td>89%</td><td>3.79</td><td>+$61</td></tr>
+<tr><td>#2</td><td>quick buy</td><td>186</td><td>85%</td><td>2.66</td><td>+$87</td></tr>
+<tr><td>#3</td><td>quick buy</td><td>92</td><td>85%</td><td>3.28</td><td>+$51</td></tr>
+<tr><td>#4</td><td>quick sell</td><td>222</td><td>92%</td><td>3.76</td><td>+$123</td></tr>
+<tr><td>#5</td><td>quick sell</td><td>95</td><td>91%</td><td>3.39</td><td>+$60</td></tr>
+<tr><td>#6</td><td>quick sell</td><td>152</td><td>86%</td><td>1.78</td><td>+$37</td></tr>
+<tr><td>#7</td><td>quick sell</td><td>307</td><td>84%</td><td>2.48</td><td>+$117</td></tr>
+<tr><td>#8</td><td>quick sell</td><td>240</td><td>87%</td><td>1.74</td><td>+$68</td></tr>
+<tr><td>#9</td><td>medium buy</td><td>235</td><td>77%</td><td>1.96</td><td>+$196</td></tr>
+<tr><td>#10</td><td>big sell</td><td>43</td><td>84%</td><td>2.41</td><td>+$54</td></tr>
+</tbody></table></div>
+<p class="muted">Example: spine #1's stop of 0.55 VR is 0.27% of price, about $2.10 per 0.01 lot at BTC $80,000. Results at 0.01 lot, Sep 2025 – Dec 2026.</p></section>
+
+<section class="doc-section" id="range1"><h2>Range #1: Asian-session range</h2>
+<div class="table-wrap"><table class="kv"><tbody>
+<tr><td><b>Range</b></td><td>M1 candle bodies 03:40 – 04:40</td></tr>
+<tr><td><b>Orders</b></td><td>at 04:40 a buy stop at the high and a sell stop at the low; the first fill deletes the other; a side price has already passed is skipped</td></tr>
+<tr><td><b>Stop loss</b></td><td>1% of the entry · about $7.80 per 0.01 lot at BTC $78,000</td></tr>
+<tr><td><b>Take profit</b></td><td>4.9% of the entry</td></tr>
+<tr><td><b>Trailing</b></td><td>none</td></tr>
+<tr><td><b>Exit</b></td><td>orders removed and the position closed at 20:00; Monday – Friday</td></tr>
+<tr><td><b>Result</b></td><td>320 trades · 36% win · PF 1.16 · +$241 at 0.01 lot: few wins, but large ones</td></tr>
+</tbody></table></div></section>
+
+<section class="doc-section" id="range2"><h2>Range #2: US-open range</h2>
+<p>The two hours that hold the 08:30 New York data releases and the NYSE open set the range; the trade follows the
+first break after it.</p>
+<div class="table-wrap"><table class="kv"><tbody>
+<tr><td><b>Range</b></td><td>M1 high / low 15:00 – 16:59 (08:00 – 10:00 New York)</td></tr>
+<tr><td><b>Orders</b></td><td>at 17:00 a buy stop at the high and a sell stop at the low, one cancels the other; if price is already beyond an edge, a market order on that side</td></tr>
+<tr><td><b>Stop loss</b></td><td>the opposite edge of the range · typical <b>1.2% of price</b> (middle half 0.9 – 1.7%), about $9.60 per 0.01 lot</td></tr>
+<tr><td><b>Take profit / trailing</b></td><td>none</td></tr>
+<tr><td><b>Exit</b></td><td>orders and position closed at 21:00; Monday – Friday</td></tr>
+<tr><td><b>Result</b></td><td>317 trades · 49% win · PF 1.29 · +$309 at 0.01 lot</td></tr>
+</tbody></table></div></section>
+
+<section class="doc-section" id="backtest"><h2>Backtest</h2>
+<figure><a href="assets/img/antarctic/2_btcusd.png" target="_blank" rel="noopener"><img src="assets/img/antarctic/2_btcusd.png" alt="Antarctic Tactic BTCUSD backtest" loading="lazy"></a>
+<figcaption>BTCUSD inside the all-markets backtest. Click to open full size.</figcaption></figure>
+<div class="callout warn"><div class="ico">📉</div><div><p>Backtests are <b>illustrative only</b>. Most settings were chosen with this period in view; expect live results well below it.</p></div></div>
+</section>
+
+<section class="doc-section" id="settings"><h2>Settings for BTCUSD</h2>
+<p>The <b>BTCUSD</b> group in the EA's inputs. Set the symbol to your broker's name, or to <span class="mono">-</span> to switch the market off.</p>
+<div class="table-wrap"><table><thead><tr><th>Input</th><th>Default</th><th>In the dialog</th></tr></thead><tbody>
+<tr><td><span class="param">SymBTCUSD</span></td><td><span class="def">BTCUSD</span></td><td>Symbol (- = off)</td></tr>
+<tr><td><span class="param">SwingBTCUSD</span></td><td><span class="def">true</span></td><td>Swing: on</td></tr>
+<tr><td><span class="param">SpinesBTCUSD</span></td><td><span class="def">1,2,3,4,5,6,7,8,9,10</span></td><td>Swing: spines</td></tr>
+<tr><td><span class="param">LotModeBTCUSD</span></td><td><span class="def">Fixed lot</span></td><td>Swing: lot mode</td></tr>
+<tr><td><span class="param">LotBTCUSD</span></td><td><span class="def">0.01</span></td><td>Swing: lot</td></tr>
+<tr><td><span class="param">BalPerLotBTCUSD</span></td><td><span class="def">1000.0</span></td><td>Swing: balance per lot</td></tr>
+<tr><td><span class="param">RiskBTCUSD</span></td><td><span class="def">0.25</span></td><td>Swing: risk %</td></tr>
+<tr><td><span class="param">RiskMoneyBTCUSD</span></td><td><span class="def">10.0</span></td><td>Swing: risk money</td></tr>
+<tr><td><span class="param">RangeBTCUSD</span></td><td><span class="def">true</span></td><td>Range: on</td></tr>
+<tr><td><span class="param">RangesBTCUSD</span></td><td><span class="def">1,2</span></td><td>Range: ranges</td></tr>
+<tr><td><span class="param">RangeLotModeBTCUSD</span></td><td><span class="def">Fixed lot</span></td><td>Range: lot mode</td></tr>
+<tr><td><span class="param">RangeLotBTCUSD</span></td><td><span class="def">0.01</span></td><td>Range: lot</td></tr>
+<tr><td><span class="param">RangeBalPerLotBTCUSD</span></td><td><span class="def">1000.0</span></td><td>Range: balance per lot</td></tr>
+<tr><td><span class="param">RangeRiskBTCUSD</span></td><td><span class="def">0.25</span></td><td>Range: risk %</td></tr>
+<tr><td><span class="param">RangeRiskMoneyBTCUSD</span></td><td><span class="def">10.0</span></td><td>Range: risk money</td></tr>
+</tbody></table></div>
+<p class="muted">Every protective feature of the EA (slippage guard, holiday and session-end handling, margin check) applies here too: see the <a href="antarctic-tactic.html#management">trade management</a> section of the manual.</p>
+</section>
+
+<p style="margin-top:28px;">Other markets: <a href="antarctic-xauusd.html">XAUUSD</a> · <a href="antarctic-nas100.html">NAS100</a> · <a href="antarctic-usdjpy.html">USDJPY</a> · <a href="antarctic-ger40.html">GER40</a> · <a href="antarctic-jpn225.html">JPN225</a></p>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="index.html">
+          <img src="assets/img/logo.png" alt="CuteCat Trading logo">
+          <span>Cute<b>Cat</b> Trading</span>
+        </a>
+        <div class="muted"><a href="https://t.me/trikohung" target="_blank" rel="noopener">t.me/trikohung</a></div>
+      </div>
+      <p class="footer-disclaimer">
+        Risk warning: Antarctic Tactic trades several leveraged markets at once, and its NAS100 BuyTheDip trade has no
+        stop loss. It can lose money, including the entire account balance. Backtests are illustrative only and do not
+        guarantee future results. You use this tool entirely at your own risk.
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>
