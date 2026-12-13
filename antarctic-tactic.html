@@ -337,14 +337,14 @@
             </li>
             <li>
               <h4>Allow the license check</h4>
-              <p>In MT5 open <b>Tools → Options → Expert Advisors</b>, tick <b>Allow WebRequest for listed URL</b> and add <span class="mono">https://lamgiahung112.github.io</span>. The EA reads a small signed license list from this site at start and every 6 hours. It sends nothing about you or your account.</p>
+              <p>In MT5 open <b>Tools → Options → Expert Advisors</b>, tick <b>Allow WebRequest for listed URL</b> and add <span class="mono">https://lamgiahung112.github.io</span>. Once a week (Sunday, before the markets open, never while a trade is open) the EA reads a small signed license list from this site. It sends nothing about you or your account.</p>
             </li>
           </ol>
           <ul class="feature-list">
             <li><b>Bound to your account.</b> A key only works on the account and broker it was made for; for another account, ask for another key.</li>
             <li><b>No license needed</b> for the Strategy Tester or a demo account, so you can test it first.</li>
             <li><b>Expiry.</b> Some keys have an end date. After it the EA opens no new trades but still manages the ones it holds (stops, trailing and exits) until they close; ask for a renewed key to continue.</li>
-            <li><b>License list.</b> If the check can't reach the site, trading continues for up to 7 days, then the EA opens no new trades until a check succeeds again. A license that is no longer valid (for example after leaving the IB) stops new trades within a few hours; open trades are still managed until they close.</li>
+            <li><b>License list.</b> The check never runs while the EA has a trade open, so it can't slow down trade management. If it can't reach the site, trading continues for up to 14 days, then the EA opens no new trades until a check succeeds again. A license that is no longer valid (for example after leaving the IB) stops new trades after the next weekly check; open trades are still managed until they close.</li>
             <li>Without a valid key on a live account, or without the check allowed, the EA doesn't start and tells you why.</li>
           </ul>
         </section>
