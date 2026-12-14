@@ -88,7 +88,7 @@ to hours. The point of running ten of them is that they rarely all lose on the s
 <section class="doc-section" id="how"><h2>How we tested</h2>
 <div class="table-wrap"><table class="kv"><tbody>
 <tr><td>Platform</td><td>MetaTrader 5 Strategy Tester, <b>every tick based on real ticks</b>, the released EA with only the gold swing spines on, 0.01 lot, $10,000 account</td></tr>
-<tr><td>Design period</td><td>Vantage XAUUSD+ real ticks, <b>Sep 1, 2025 – Dec 12, 2026</b> (97% real-tick quality). The settings were chosen on this data: spines #1 – #6 reproduce a commercial gold scalper's trades from 2026, and #7 – #10 were optimized on Sep 2025 – Nov 2026.</td></tr>
+<tr><td>Design period</td><td>Vantage XAUUSD+ real ticks, <b>Sep 1, 2025 – Dec 12, 2026</b> (97% real-tick quality). All ten spines' settings were chosen on this data.</td></tr>
 <tr><td>Unseen data</td><td>Gold tick history <b>Mar 2, 2020 – Aug 29, 2025</b> (286 million ticks, 100% real-tick quality), imported as a custom symbol with Vantage's spreads. No setting was ever chosen on it.</td></tr>
 <tr><td>Costs</td><td>Spread in every tick, $0.06 commission per 0.01-lot round turn (Vantage's rate, also applied to the unseen run), swap in the MT5 runs</td></tr>
 <tr><td>Coin flips &amp; neighbours</td><td>A research copy of the EA's rules running thousands of virtual spines on the same tick streams (an MT5 "lab" EA).
