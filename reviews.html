@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strategy Reviews | CuteCat Trading</title>
+  <meta name="description" content="Independent tests of trading strategies from YouTube, commercial EAs and trading gurus: the claim, the exact rules, a real-tick backtest and an honest verdict.">
+  <link rel="icon" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-ea="reviews">
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <img src="assets/img/logo.png" alt="CuteCat Trading logo">
+        <span>Cute<b>Cat</b> Trading</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html#eas">Expert Advisors</a>
+        <a href="newsman.html">Newsman</a>
+        <a href="twin-reaper.html">Twin Reaper Engine</a>
+        <a href="catcare.html">CatCare</a>
+        <a href="antarctic-tactic.html">Antarctic Tactic</a>
+        <a href="reviews.html">Strategy Reviews</a>
+        <a class="cta" href="https://t.me/trikohung" target="_blank" rel="noopener">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow" style="color:var(--accent);background:var(--accent-glow);border-color:rgba(177,140,255,0.3);">Strategy Reviews</span>
+        <h1>Does it actually <span class="grad" style="background:linear-gradient(120deg,var(--accent),#e0d0ff);-webkit-background-clip:text;background-clip:text;">work?</span></h1>
+        <p class="lead">
+          Strategies from YouTube, commercial EAs and trading gurus, coded up and tested on real
+          tick data. Each review states the claim, the exact rules we tested, the results and a
+          plain verdict.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:8px;">
+      <div class="container">
+        <div class="review-filters" id="filters">
+          <button class="on" data-f="all">All</button>
+          <button data-f="youtube">YouTube</button>
+          <button data-f="ea">EAs</button>
+          <button data-f="guru">Gurus</button>
+          <button data-f="upcoming">Upcoming</button>
+        </div>
+
+        <!--
+          One card per review. Newest first.
+          data-source: youtube | ea | guru     data-status: upcoming | published
+          Verdict badge class: upcoming | pass | mixed | fail
+          Published cards are <a class="review-card" href="review-<slug>.html">;
+          upcoming cards are <div class="review-card upcoming"> (no link yet).
+        -->
+        <div class="review-list" id="reviews">
+
+          <a class="review-card" href="review-antarctic-xauusd-swing.html" data-source="ea" data-status="published">
+            <div class="meta"><span>EA · Antarctic Tactic · Dec 14, 2026</span><span class="verdict mixed">Mixed</span></div>
+            <h3>Antarctic Tactic: XAUUSD swing breakouts</h3>
+            <p>Ten gold swing-breakout spines on 5½ years of unseen ticks: beats 200/200 coin flips and every neighbouring setting
+              works, but PF 1.14 instead of the backtest's 3.86, and only the buy side has a clear edge.</p>
+            <span class="read-more">Read the review →</span>
+          </a>
+
+          <!-- Example upcoming card (copy, edit, and delete this comment block):
+          <div class="review-card upcoming" data-source="youtube" data-status="upcoming">
+            <div class="meta"><span>YouTube · channel name</span><span class="verdict upcoming">Upcoming</span></div>
+            <h3>Strategy name</h3>
+            <p>One or two lines on what the strategy claims.</p>
+          </div>
+          -->
+
+        </div>
+        <div class="review-empty" id="empty" hidden>
+          The first reviews are on the way. Got a strategy you want tested?
+          <a href="https://t.me/trikohung" target="_blank" rel="noopener">Send it on Telegram</a>.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="index.html">
+          <img src="assets/img/logo.png" alt="CuteCat Trading logo">
+          <span>Cute<b>Cat</b> Trading</span>
+        </a>
+        <div class="muted">
+          <a href="https://t.me/trikohung" target="_blank" rel="noopener">t.me/trikohung</a>
+        </div>
+      </div>
+      <p class="footer-disclaimer">
+        Reviews are our own tests of publicly described strategies and are opinion, not financial advice.
+        We are not affiliated with the creators reviewed unless stated. Trading leveraged products carries a
+        high risk of loss. Backtests are illustrative only and do not guarantee future results.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#reviews .review-card'));
+      var empty = document.getElementById('empty');
+      function apply(f) {
+        var shown = 0;
+        cards.forEach(function (c) {
+          var ok = f === 'all' || c.dataset.source === f || c.dataset.status === f;
+          c.hidden = !ok;
+          if (ok) shown++;
+        });
+        empty.hidden = shown > 0;
+      }
+      document.getElementById('filters').addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b) return;
+        document.querySelectorAll('#filters button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        apply(b.dataset.f);
+      });
+      apply('all');
+    })();
+  </script>
+</body>
+</html>

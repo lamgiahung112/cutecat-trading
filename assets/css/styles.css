@@ -432,3 +432,64 @@ table.kv td:first-child { width: 170px; white-space: nowrap; color: var(--text);
 @media (max-width: 560px) { table.kv td:first-child { width: auto; white-space: normal; } }
 .doc-content h4 { margin: 22px 0 10px 0; }
 .doc-content td { white-space: normal; }
+
+/* ---------- Strategy reviews ---------- */
+body[data-ea="reviews"] { --accent: #b18cff; --accent-dim: #8a63e0; --accent-glow: rgba(177, 140, 255, 0.16); }
+.review-filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 28px; }
+.review-filters button {
+  font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  color: var(--text-dim); background: var(--surface); border: 1px solid var(--border);
+  padding: 6px 14px; border-radius: 999px;
+}
+.review-filters button:hover { color: var(--text); border-color: var(--accent); }
+.review-filters button.on { color: #0d0820; background: var(--accent); border-color: var(--accent); }
+.review-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+.review-card {
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px 24px; color: var(--text);
+  transition: transform .15s ease, border-color .15s ease;
+}
+a.review-card:hover { transform: translateY(-3px); border-color: var(--accent); text-decoration: none; }
+.review-card .meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 0.8rem; color: var(--text-faint); }
+.review-card h3 { margin-bottom: 6px; }
+.review-card p { color: var(--text-dim); font-size: 0.94rem; flex: 1; }
+.review-card .read-more { color: var(--accent); font-weight: 700; font-size: 0.9rem; }
+.review-card.upcoming { border-style: dashed; }
+.review-empty { text-align: center; color: var(--text-dim); padding: 40px 20px; border: 1px dashed var(--border); border-radius: var(--radius); }
+.verdict {
+  display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-dim); background: var(--surface-2);
+}
+.verdict.pass   { color: var(--up);   border-color: rgba(47,214,115,0.45); background: rgba(47,214,115,0.08); }
+.verdict.fail   { color: var(--down); border-color: rgba(226,59,78,0.45);  background: rgba(226,59,78,0.08); }
+.verdict.mixed  { color: var(--warn); border-color: rgba(245,179,1,0.45);  background: rgba(245,179,1,0.08); }
+.verdict.upcoming { color: var(--accent); border-color: rgba(177,140,255,0.45); background: rgba(177,140,255,0.08); }
+.verdict-box { border-top: 3px solid var(--accent); }
+.verdict-box .verdict { font-size: 0.85rem; margin-bottom: 10px; }
+.review-card[hidden] { display: none; }
+
+/* Nav: keep labels on one line; on narrower screens show only the section links */
+.nav-links a, .brand span { white-space: nowrap; }
+@media (max-width: 1180px) {
+  .nav-links a:not(.cta):not([href$="#eas"]):not([href="reviews.html"]) { display: none; }
+}
+
+/* ---------- Review charts (inline SVG) ---------- */
+.viz { --s-main: #9370e8; --s-ref: #b08a1c; --s-null: #3c4a43; --s-grid: #1f2a24; --s-axis: #6f8177;
+       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 18px 12px; margin: 22px 0; position: relative; }
+.viz h4 { margin: 0 0 4px; }
+.viz .sub { color: var(--text-dim); font-size: 0.86rem; margin-bottom: 10px; }
+.viz svg { width: 100%; height: auto; display: block; overflow: visible; }
+.viz svg text { fill: var(--text-faint); font-size: 11px; font-family: var(--font); }
+.viz svg text.lbl { fill: var(--text-dim); font-weight: 600; }
+.viz .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.84rem; color: var(--text-dim); margin-bottom: 8px; }
+.viz .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.viz .tip { position: absolute; pointer-events: none; background: #0b100e; border: 1px solid var(--border); border-radius: 8px;
+            padding: 7px 10px; font-size: 0.8rem; color: var(--text); white-space: nowrap; opacity: 0; transition: opacity .08s; z-index: 5; }
+.viz .tip b { color: var(--text); }
+.viz-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.viz-pair .viz { margin: 0; }
+@media (max-width: 860px) { .viz-pair { grid-template-columns: 1fr; } }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.pos { color: var(--up); } td.neg { color: var(--down); }
