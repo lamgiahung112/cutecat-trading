@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antarctic Tactic — Live Signal | CuteCat Trading</title>
+  <meta name="description" content="Live trades of the Antarctic Tactic MT5 Expert Advisor: open positions, closed trades, equity curve and per-strategy results, updated every few minutes.">
+  <link rel="icon" href="assets/img/antarctic-tactic.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .live-hero { padding: 40px 0 12px; }
+    .live-hero h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 900; margin: 6px 0 8px; }
+    .live-hero .eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    .live-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; color: var(--text-dim); font-size: 0.92rem; }
+    .live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--up); margin-right: 7px;
+                box-shadow: 0 0 0 4px rgba(47,214,115,0.15); vertical-align: 0; }
+    .live-dot.stale { background: var(--warn); box-shadow: 0 0 0 4px rgba(245,179,1,0.15); }
+    .live-dot.off   { background: var(--down); box-shadow: 0 0 0 4px rgba(226,59,78,0.15); }
+    .live main { padding: 8px 0 72px; }
+    .live main section { margin: 34px 0; }
+    .live main section > h2 { font-size: 1.35rem; margin-bottom: 14px; }
+    .stats .stat .num.pos { color: var(--up); } .stats .stat .num.neg { color: var(--down); }
+    .stats .stat .num { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 4px; }
+    .filters button { font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--text-dim); background: var(--surface);
+                      border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+    .filters button:hover { color: var(--text); border-color: var(--accent); }
+    .filters button.on { color: #04141a; background: var(--accent); border-color: var(--accent); }
+    .viz { --s-main: var(--accent); }
+    .viz .tip { min-width: 150px; }
+    .side { font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .side.buy { color: var(--up); } .side.sell { color: var(--down); }
+    td.mono, td .mono { font-size: 0.84rem; }
+    td { white-space: nowrap; }
+    .empty { color: var(--text-faint); text-align: center; padding: 22px; }
+    .more { margin-top: 14px; text-align: center; }
+    .more button { font: inherit; font-weight: 700; color: var(--accent); background: none; border: 1px solid var(--border);
+                   border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+    .more button:hover { border-color: var(--accent); }
+    .note { color: var(--text-faint); font-size: 0.84rem; margin-top: 10px; }
+  </style>
+</head>
+<body data-ea="antarctic" class="live">
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <img src="assets/img/logo.png" alt="CuteCat Trading logo">
+        <span>Cute<b>Cat</b> Trading</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html#eas">Expert Advisors</a>
+        <a href="newsman.html">Newsman</a>
+        <a href="twin-reaper.html">Twin Reaper Engine</a>
+        <a href="catcare.html">CatCare</a>
+        <a href="antarctic-tactic.html">Antarctic Tactic</a>
+        <a href="reviews.html">Strategy Reviews</a>
+        <a class="cta" href="https://t.me/trikohung" target="_blank" rel="noopener">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container crumb">
+    <a href="index.html">Home</a> / <a href="antarctic-tactic.html">Antarctic Tactic</a> / Live signal
+  </div>
+
+  <section class="container live-hero">
+    <div class="eyebrow">Live signal · MT5 Expert Advisor</div>
+    <h1>Antarctic Tactic · Live</h1>
+    <div class="live-status">
+      <span><span class="live-dot" id="dot"></span><span id="status">Loading…</span></span>
+      <span id="since"></span>
+    </div>
+    <div class="callout warn" id="sample-note" hidden>
+      <div class="ico">🧪</div>
+      <div><h4>Sample data</h4><p>The live feed is not connected yet. Everything below is made-up data that shows how the page will look.</p></div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="filters" id="filters" role="group" aria-label="Market filter"></div>
+
+    <section>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section>
+      <div class="viz">
+        <h4>Closed-trade profit, cumulative</h4>
+        <div class="sub" id="chart-sub">Net of commission and swap, in account currency</div>
+        <svg id="chart" viewBox="0 0 820 280" role="img" aria-label="Cumulative profit of closed trades"></svg>
+        <div class="tip" id="tip"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Open trades</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Opened</th><th>Market</th><th>Strategy</th><th>Side</th><th class="num">Lots</th>
+          <th class="num">Entry</th><th class="num">Stop</th><th class="num">Now</th><th class="num">P/L</th></tr></thead>
+        <tbody id="open"></tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2>By strategy</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Market</th><th>Strategy</th><th class="num">Trades</th><th class="num">Win rate</th>
+          <th class="num">Profit factor</th><th class="num">Net</th></tr></thead>
+        <tbody id="strats"></tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2>Closed trades</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Closed</th><th>Market</th><th>Strategy</th><th>Side</th><th class="num">Lots</th>
+          <th class="num">Entry</th><th class="num">Exit</th><th class="num">Held</th><th class="num">P/L</th></tr></thead>
+        <tbody id="closed"></tbody>
+      </table></div>
+      <div class="more" id="more" hidden><button type="button">Show more</button></div>
+      <p class="note">Times are broker server time (GMT+2, GMT+3 in US summer time). Profit is in the account currency at the EA's live lot sizes.</p>
+    </section>
+
+    <div class="callout danger">
+      <div class="ico">⚠️</div>
+      <div><h4>Past results are not a promise</h4><p>This is one live account. Results on your account will differ with broker, lot size, slippage and start date.</p></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="index.html">
+          <img src="assets/img/logo.png" alt="CuteCat Trading logo">
+          <span>Cute<b>Cat</b> Trading</span>
+        </a>
+        <div class="muted"><a href="https://t.me/trikohung" target="_blank" rel="noopener">t.me/trikohung</a></div>
+      </div>
+      <p class="footer-disclaimer">
+        Risk warning: Antarctic Tactic trades several leveraged markets at once. It can lose money, including the entire
+        account balance. Live results shown here do not guarantee future results.
+      </p>
+    </div>
+  </footer>
+
+<script>
+(() => {
+  // Live feed: the raw URL of the gist trades.json written by the EA's sidecar (sidecar/at_gist_uploader.mq5).
+  // Empty = show the sample file.
+  const LIVE_URL   = "";
+  const SAMPLE_URL = "data/at-live-sample.json";
+  const REFRESH_MS = 60 * 1000;
+  const PAGE       = 30;
+
+  let data = null, market = "All", shown = PAGE;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const tsec = s => Date.parse(String(s).replace(" ", "T").replace(/Z?$/, "Z")) / 1000;   // server / UTC strings -> seconds
+  const money = v => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const smoney = v => (v > 0 ? "+" : "") + money(v);
+  const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+  const short = s => String(s).slice(5, 16);            // "MM-DD HH:MM"
+  const held = (a, b) => { const m = Math.max(0, Math.round((tsec(b) - tsec(a)) / 60)); return m < 60 ? m + "m" : m < 1440 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : Math.floor(m / 1440) + "d " + Math.floor(m % 1440 / 60) + "h"; };
+  const px = v => v == null ? "—" : String(v);
+  const strat = t => t.strategy === "Swing" ? "Swing " + ((t.comment || "").match(/#\d+/) || [""])[0] : t.strategy;
+
+  async function load() {
+    const url = LIVE_URL ? LIVE_URL + (LIVE_URL.includes("?") ? "&" : "?") + "t=" + Date.now() : SAMPLE_URL;
+    try {
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      data = await r.json();
+      data.closed_trades = data.closed_trades || [];
+      data.open_trades = data.open_trades || [];
+      $("sample-note").hidden = !!LIVE_URL;
+      render();
+    } catch (e) {
+      $("dot").className = "live-dot off";
+      $("status").textContent = "Feed unavailable (" + e.message + ")";
+    }
+  }
+
+  function status() {
+    if (!data) return;
+    const up = data.updated ? tsec(data.updated) : NaN;
+    const age = (Date.now() / 1000 - up) / 60;
+    $("dot").className = "live-dot" + (!LIVE_URL ? "" : age > 120 ? " off" : age > 20 ? " stale" : "");
+    $("status").textContent = isNaN(up) ? "Updated: unknown"
+      : !LIVE_URL ? "Sample, " + data.updated.replace("Z", " UTC")
+      : "Updated " + (age < 1.5 ? "just now" : age < 90 ? Math.round(age) + " min ago" : Math.round(age / 60) + " h ago");
+    const first = data.closed_trades.length ? data.closed_trades[data.closed_trades.length - 1].open_time : null;
+    $("since").textContent = first ? "Trading since " + first.slice(0, 10) : "";
+  }
+
+  function filters() {
+    const syms = [...new Set([...data.closed_trades, ...data.open_trades].map(t => t.symbol))].sort();
+    if (market !== "All" && !syms.includes(market)) market = "All";
+    $("filters").innerHTML = ["All", ...syms].map(s =>
+      `<button type="button" class="${s === market ? "on" : ""}" aria-pressed="${s === market}" data-m="${esc(s)}">${esc(s)}</button>`).join("");
+  }
+
+  function stats(closed, open) {
+    const net = closed.reduce((a, t) => a + t.profit, 0);
+    const gw = closed.filter(t => t.profit > 0).reduce((a, t) => a + t.profit, 0);
+    const gl = -closed.filter(t => t.profit < 0).reduce((a, t) => a + t.profit, 0);
+    const wins = closed.filter(t => t.profit > 0).length;
+    let cum = 0, peak = 0, dd = 0;
+    [...closed].reverse().forEach(t => { cum += t.profit; peak = Math.max(peak, cum); dd = Math.max(dd, peak - cum); });
+    const fl = open.reduce((a, t) => a + t.profit, 0);
+    const items = [
+      ["Net profit", smoney(net), cls(net)],
+      ["Closed trades", closed.length, ""],
+      ["Win rate", closed.length ? Math.round(wins / closed.length * 100) + "%" : "—", ""],
+      ["Profit factor", gl > 0 ? (gw / gl).toFixed(2) : gw > 0 ? "∞" : "—", ""],
+      ["Max drawdown", dd > 0 ? "−" + money(dd).replace("−", "") : "$0.00", ""],
+      ["Open P/L (" + open.length + ")", open.length ? smoney(fl) : "—", cls(fl)],
+    ];
+    $("stats").innerHTML = items.map(([l, v, c]) => `<div class="stat"><div class="num ${c}">${v}</div><div class="lbl">${l}</div></div>`).join("");
+  }
+
+  function chart(closed) {
+    const svg = $("chart"), tip = $("tip");
+    const W = 820, H = 280, L = 58, R = 12, T = 12, B = 28;
+    const pts = []; let cum = 0;
+    [...closed].reverse().forEach(t => { cum += t.profit; pts.push({ x: tsec(t.close_time), y: cum, t }); });
+    if (pts.length < 2) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Not enough closed trades yet</text>`; svg.onmousemove = null; return; }
+    pts.unshift({ x: tsec(pts[0].t.open_time), y: 0, t: null });
+    const x0 = pts[0].x, x1 = pts[pts.length - 1].x;
+    let y0 = Math.min(0, ...pts.map(p => p.y)), y1 = Math.max(0, ...pts.map(p => p.y));
+    const step = niceStep((y1 - y0) / 4); y0 = Math.floor(y0 / step) * step; y1 = Math.ceil(y1 / step) * step;
+    const sx = v => L + (v - x0) / (x1 - x0 || 1) * (W - L - R);
+    const sy = v => T + (y1 - v) / (y1 - y0 || 1) * (H - T - B);
+    let g = "";
+    for (let v = y0; v <= y1 + 1e-9; v += step)
+      g += `<line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" stroke="${v === 0 ? "var(--s-axis)" : "var(--s-grid)"}" stroke-width="1"/>` +
+           `<text x="${L - 8}" y="${sy(v) + 4}" text-anchor="end">${v < 0 ? "−" : ""}$${Math.abs(v).toLocaleString("en-US")}</text>`;
+    const d0 = new Date(x0 * 1000), d1 = new Date(x1 * 1000);
+    const months = []; for (let d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); d <= d1; d.setUTCMonth(d.getUTCMonth() + 1)) months.push(new Date(d));
+    const every = Math.ceil(months.length / 8);
+    months.forEach((d, i) => { if (i % every) return; const x = sx(d / 1000);
+      g += `<line x1="${x}" x2="${x}" y1="${H - B}" y2="${H - B + 4}" stroke="var(--s-axis)"/><text x="${x}" y="${H - 8}" text-anchor="middle">${d.toLocaleString("en-US", { month: "short", timeZone: "UTC" })}${d.getUTCMonth() === 0 ? " " + d.getUTCFullYear() : ""}</text>`; });
+    const line = pts.map((p, i) => (i ? "L" : "M") + sx(p.x).toFixed(1) + "," + sy(p.y).toFixed(1)).join("");
+    const area = line + `L${sx(x1).toFixed(1)},${sy(0)}L${sx(x0).toFixed(1)},${sy(0)}Z`;
+    svg.innerHTML = g +
+      `<path d="${area}" fill="var(--s-main)" opacity="0.08"/>` +
+      `<path d="${line}" fill="none" stroke="var(--s-main)" stroke-width="2" stroke-linejoin="round"/>` +
+      `<line id="xh" y1="${T}" y2="${H - B}" stroke="var(--s-axis)" stroke-dasharray="3 3" visibility="hidden"/>` +
+      `<circle id="xd" r="4.5" fill="var(--s-main)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>` +
+      `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
+    const xh = svg.querySelector("#xh"), xd = svg.querySelector("#xd");
+    const hide = () => { xh.setAttribute("visibility", "hidden"); xd.setAttribute("visibility", "hidden"); tip.style.opacity = 0; };
+    svg.onmouseleave = hide;
+    svg.onmousemove = e => {
+      const r = svg.getBoundingClientRect(), mx = (e.clientX - r.left) / r.width * W;
+      let best = pts[1]; for (const p of pts) if (p.t && Math.abs(sx(p.x) - mx) < Math.abs(sx(best.x) - mx)) best = p;
+      const cx = sx(best.x), cy = sy(best.y);
+      xh.setAttribute("x1", cx); xh.setAttribute("x2", cx); xh.setAttribute("visibility", "visible");
+      xd.setAttribute("cx", cx); xd.setAttribute("cy", cy); xd.setAttribute("visibility", "visible");
+      const t = best.t;
+      tip.innerHTML = `<b>${smoney(best.y)}</b> total<br>${esc(t.close_time.slice(0, 16))}<br>${esc(t.symbol)} ${esc(strat(t))}: ${smoney(t.profit)}`;
+      const box = svg.parentElement.getBoundingClientRect(), px = cx / W * r.width + r.left - box.left, py = cy / H * r.height + r.top - box.top;
+      tip.style.left = Math.min(Math.max(px + 12, 8), box.width - tip.offsetWidth - 8) + "px";
+      tip.style.top = Math.max(py - tip.offsetHeight - 10, 4) + "px";
+      tip.style.opacity = 1;
+    };
+  }
+  function niceStep(raw) { if (!(raw > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+
+  function openTable(open) {
+    $("open").innerHTML = open.length ? open.map(t => `<tr>
+      <td class="mono">${esc(short(t.open_time))}</td><td>${esc(t.symbol)}</td><td>${esc(strat(t))}</td>
+      <td><span class="side ${esc(t.side)}">${esc(t.side)}</span></td><td class="num">${t.lots}</td>
+      <td class="num mono">${px(t.open_price)}</td><td class="num mono">${px(t.sl)}</td><td class="num mono">${px(t.current_price)}</td>
+      <td class="num ${cls(t.profit)}">${smoney(t.profit)}</td></tr>`).join("")
+      : `<tr><td colspan="9" class="empty">No open trades</td></tr>`;
+  }
+
+  function stratTable(closed) {
+    const m = new Map();
+    closed.forEach(t => { const k = t.symbol + "|" + t.strategy; const s = m.get(k) || { sym: t.symbol, st: t.strategy, n: 0, w: 0, gw: 0, gl: 0 };
+      s.n++; if (t.profit > 0) { s.w++; s.gw += t.profit; } else s.gl -= t.profit; m.set(k, s); });
+    const rows = [...m.values()].sort((a, b) => a.sym.localeCompare(b.sym) || a.st.localeCompare(b.st));
+    $("strats").innerHTML = rows.length ? rows.map(s => { const net = s.gw - s.gl; return `<tr>
+      <td>${esc(s.sym)}</td><td>${esc(s.st)}</td><td class="num">${s.n}</td><td class="num">${Math.round(s.w / s.n * 100)}%</td>
+      <td class="num">${s.gl > 0 ? (s.gw / s.gl).toFixed(2) : "∞"}</td><td class="num ${cls(net)}">${smoney(net)}</td></tr>`; }).join("")
+      : `<tr><td colspan="6" class="empty">No closed trades yet</td></tr>`;
+  }
+
+  function closedTable(closed) {
+    $("closed").innerHTML = closed.length ? closed.slice(0, shown).map(t => `<tr>
+      <td class="mono">${esc(short(t.close_time))}</td><td>${esc(t.symbol)}</td><td>${esc(strat(t))}</td>
+      <td><span class="side ${esc(t.side)}">${esc(t.side)}</span></td><td class="num">${t.lots}</td>
+      <td class="num mono">${px(t.open_price)}</td><td class="num mono">${px(t.close_price)}</td>
+      <td class="num">${held(t.open_time, t.close_time)}</td><td class="num ${cls(t.profit)}">${smoney(t.profit)}</td></tr>`).join("")
+      : `<tr><td colspan="9" class="empty">No closed trades yet</td></tr>`;
+    $("more").hidden = closed.length <= shown;
+  }
+
+  function render() {
+    status(); filters();
+    const pick = a => market === "All" ? a : a.filter(t => t.symbol === market);
+    const closed = pick(data.closed_trades), open = pick(data.open_trades);
+    $("chart-sub").textContent = (market === "All" ? "All markets" : market) + ", net of commission and swap, in account currency";
+    stats(closed, open); chart(closed); openTable(open); stratTable(closed); closedTable(closed);
+  }
+
+  $("filters").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; market = b.dataset.m; shown = PAGE; render(); });
+  $("more").addEventListener("click", () => { shown += PAGE; render(); });
+  load();
+  if (LIVE_URL) setInterval(load, REFRESH_MS);
+  setInterval(status, 30 * 1000);
+})();
+</script>
+</body>
+</html>
