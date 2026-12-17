@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
   <style>
+    .live [hidden] { display: none !important; }
     .live-hero { padding: 40px 0 12px; }
     .live-hero h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 900; margin: 6px 0 8px; }
     .live-hero .eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
@@ -155,7 +156,7 @@
 (() => {
   // Live feed: the raw URL of the gist trades.json written by the EA's sidecar (sidecar/at_gist_uploader.mq5).
   // Empty = show the sample file.
-  const LIVE_URL   = "";
+  const LIVE_URL   = "https://gist.githubusercontent.com/lamgiahung112/530b363d95bb411c060729cc423d2ddd/raw/trades.json";
   const SAMPLE_URL = "data/at-live-sample.json";
   const REFRESH_MS = 60 * 1000;
   const PAGE       = 10;                     // closed trades per page
@@ -183,6 +184,7 @@
       data = await r.json();
       data.closed_trades = data.closed_trades || [];
       data.open_trades = data.open_trades || [];
+      [...data.closed_trades, ...data.open_trades].forEach(t => { t.symbol = String(t.symbol).replace(/(\.[A-Za-z0-9]{1,4}|[^A-Za-z0-9]+)$/, ""); });
       digits = {};
       [...data.closed_trades, ...data.open_trades].forEach(t =>
         ["open_price", "close_price", "sl", "current_price"].forEach(k => { if (t[k] != null) digits[t.symbol] = Math.max(digits[t.symbol] || 0, decs(t[k])); }));
@@ -198,10 +200,13 @@
     if (!data) return;
     const up = data.updated ? tsec(data.updated) : NaN;
     const age = (Date.now() / 1000 - up) / 60;
-    $("dot").className = "live-dot" + (!LIVE_URL ? "" : age > 120 ? " off" : age > 20 ? " stale" : "");
+    // the uploader holds its updates while a swing trade is open: an old snapshot with a swing open is a pause, not an outage
+    const paused = data.open_trades.some(t => t.strategy === "Swing");
+    $("dot").className = "live-dot" + (!LIVE_URL ? "" : age > 20 && paused ? " stale" : age > 120 ? " off" : age > 20 ? " stale" : "");
     $("status").textContent = isNaN(up) ? "Updated: unknown"
       : !LIVE_URL ? "Sample, " + data.updated.replace("Z", " UTC")
-      : "Updated " + (age < 1.5 ? "just now" : age < 90 ? Math.round(age) + " min ago" : Math.round(age / 60) + " h ago");
+      : "Updated " + (age < 1.5 ? "just now" : age < 90 ? Math.round(age) + " min ago" : Math.round(age / 60) + " h ago")
+        + (age > 20 && paused ? " · updates paused while a swing trade runs" : "");
     const first = data.closed_trades.length ? data.closed_trades[data.closed_trades.length - 1].open_time : null;
     $("since").textContent = first ? "Trading since " + first.slice(0, 10) : "";
   }
@@ -248,11 +253,16 @@
     for (let v = y0; v <= y1 + 1e-9; v += step)
       g += `<line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" stroke="${v === 0 ? "var(--s-axis)" : "var(--s-grid)"}" stroke-width="1"/>` +
            `<text x="${L - 8}" y="${sy(v) + 4}" text-anchor="end">${v < 0 ? "−" : ""}$${Math.abs(v).toLocaleString("en-US")}</text>`;
-    const d0 = new Date(x0 * 1000), d1 = new Date(x1 * 1000);
-    const months = []; for (let d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); d <= d1; d.setUTCMonth(d.getUTCMonth() + 1)) months.push(new Date(d));
-    const every = Math.ceil(months.length / 8);
-    months.forEach((d, i) => { if (i % every) return; const x = sx(d / 1000);
-      g += `<line x1="${x}" x2="${x}" y1="${H - B}" y2="${H - B + 4}" stroke="var(--s-axis)"/><text x="${x}" y="${H - 8}" text-anchor="middle">${d.toLocaleString("en-US", { month: "short", timeZone: "UTC" })}${d.getUTCMonth() === 0 ? " " + d.getUTCFullYear() : ""}</text>`; });
+    // x ticks: month starts over long spans, day starts (thinned to <= 8) over short ones
+    const d0 = new Date(x0 * 1000), d1 = new Date(x1 * 1000), days = (x1 - x0) / 86400;
+    const ticks = [];
+    if (days > 60) for (let d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1)); d <= d1; d.setUTCMonth(d.getUTCMonth() + 1)) ticks.push(new Date(d));
+    else for (let d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate() + 1)); d <= d1; d.setUTCDate(d.getUTCDate() + 1)) ticks.push(new Date(d));
+    const every = Math.ceil(ticks.length / 8);
+    const lab = d => days > 60 ? d.toLocaleString("en-US", { month: "short", timeZone: "UTC" }) + (d.getUTCMonth() === 0 ? " " + d.getUTCFullYear() : "")
+                               : d.toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    ticks.forEach((d, i) => { if (i % every) return; const x = sx(d / 1000);
+      g += `<line x1="${x}" x2="${x}" y1="${H - B}" y2="${H - B + 4}" stroke="var(--s-axis)"/><text x="${x}" y="${H - 8}" text-anchor="middle">${lab(d)}</text>`; });
     const line = pts.map((p, i) => (i ? "L" : "M") + sx(p.x).toFixed(1) + "," + sy(p.y).toFixed(1)).join("");
     const area = line + `L${sx(x1).toFixed(1)},${sy(0)}L${sx(x0).toFixed(1)},${sy(0)}Z`;
     svg.innerHTML = g +
