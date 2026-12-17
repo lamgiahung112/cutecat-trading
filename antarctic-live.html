@@ -36,10 +36,14 @@
     td.mono, td .mono { font-size: 0.84rem; }
     td { white-space: nowrap; }
     .empty { color: var(--text-faint); text-align: center; padding: 22px; }
-    .more { margin-top: 14px; text-align: center; }
-    .more button { font: inherit; font-weight: 700; color: var(--accent); background: none; border: 1px solid var(--border);
-                   border-radius: 999px; padding: 8px 18px; cursor: pointer; }
-    .more button:hover { border-color: var(--accent); }
+    .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; }
+    .pager button { font: inherit; font-size: 0.88rem; font-weight: 600; min-width: 36px; height: 36px; padding: 0 10px;
+                    color: var(--text-dim); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+    .pager button:hover:not(:disabled) { color: var(--text); border-color: var(--accent); }
+    .pager button.on { color: #04141a; background: var(--accent); border-color: var(--accent); }
+    .pager button:disabled { opacity: 0.4; cursor: default; }
+    .pager .gap { color: var(--text-faint); padding: 0 4px; }
+    .pager .info { color: var(--text-faint); font-size: 0.84rem; margin-left: 10px; }
     .note { color: var(--text-faint); font-size: 0.84rem; margin-top: 10px; }
   </style>
 </head>
@@ -121,7 +125,7 @@
           <th class="num">Entry</th><th class="num">Exit</th><th class="num">Held</th><th class="num">P/L</th></tr></thead>
         <tbody id="closed"></tbody>
       </table></div>
-      <div class="more" id="more" hidden><button type="button">Show more</button></div>
+      <nav class="pager" id="pager" aria-label="Closed trades pages" hidden></nav>
       <p class="note">Times are broker server time (GMT+2, GMT+3 in US summer time). Profit is in the account currency at the EA's live lot sizes.</p>
     </section>
 
@@ -154,9 +158,9 @@
   const LIVE_URL   = "";
   const SAMPLE_URL = "data/at-live-sample.json";
   const REFRESH_MS = 60 * 1000;
-  const PAGE       = 30;
+  const PAGE       = 10;                     // closed trades per page
 
-  let data = null, market = "All", shown = PAGE;
+  let data = null, market = "All", page = 1;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const tsec = s => Date.parse(String(s).replace(" ", "T").replace(/Z?$/, "Z")) / 1000;   // server / UTC strings -> seconds
@@ -165,7 +169,10 @@
   const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
   const short = s => String(s).slice(5, 16);            // "MM-DD HH:MM"
   const held = (a, b) => { const m = Math.max(0, Math.round((tsec(b) - tsec(a)) / 60)); return m < 60 ? m + "m" : m < 1440 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : Math.floor(m / 1440) + "d " + Math.floor(m % 1440 / 60) + "h"; };
-  const px = v => v == null ? "—" : String(v);
+  // JSON numbers drop trailing zeros (4221.20 -> 4221.2): show every price of a market with that market's most decimals
+  let digits = {};
+  const decs = v => { const m = String(v).match(/\.(\d+)$/); return m ? m[1].length : 0; };
+  const px = (v, sym) => v == null ? "—" : Number(v).toFixed(digits[sym] ?? decs(v));
   const strat = t => t.strategy === "Swing" ? "Swing " + ((t.comment || "").match(/#\d+/) || [""])[0] : t.strategy;
 
   async function load() {
@@ -176,6 +183,9 @@
       data = await r.json();
       data.closed_trades = data.closed_trades || [];
       data.open_trades = data.open_trades || [];
+      digits = {};
+      [...data.closed_trades, ...data.open_trades].forEach(t =>
+        ["open_price", "close_price", "sl", "current_price"].forEach(k => { if (t[k] != null) digits[t.symbol] = Math.max(digits[t.symbol] || 0, decs(t[k])); }));
       $("sample-note").hidden = !!LIVE_URL;
       render();
     } catch (e) {
@@ -274,7 +284,7 @@
     $("open").innerHTML = open.length ? open.map(t => `<tr>
       <td class="mono">${esc(short(t.open_time))}</td><td>${esc(t.symbol)}</td><td>${esc(strat(t))}</td>
       <td><span class="side ${esc(t.side)}">${esc(t.side)}</span></td><td class="num">${t.lots}</td>
-      <td class="num mono">${px(t.open_price)}</td><td class="num mono">${px(t.sl)}</td><td class="num mono">${px(t.current_price)}</td>
+      <td class="num mono">${px(t.open_price, t.symbol)}</td><td class="num mono">${px(t.sl, t.symbol)}</td><td class="num mono">${px(t.current_price, t.symbol)}</td>
       <td class="num ${cls(t.profit)}">${smoney(t.profit)}</td></tr>`).join("")
       : `<tr><td colspan="9" class="empty">No open trades</td></tr>`;
   }
@@ -291,13 +301,32 @@
   }
 
   function closedTable(closed) {
-    $("closed").innerHTML = closed.length ? closed.slice(0, shown).map(t => `<tr>
+    const pages = Math.max(1, Math.ceil(closed.length / PAGE));
+    page = Math.min(page, pages);
+    $("closed").innerHTML = closed.length ? closed.slice((page - 1) * PAGE, page * PAGE).map(t => `<tr>
       <td class="mono">${esc(short(t.close_time))}</td><td>${esc(t.symbol)}</td><td>${esc(strat(t))}</td>
       <td><span class="side ${esc(t.side)}">${esc(t.side)}</span></td><td class="num">${t.lots}</td>
-      <td class="num mono">${px(t.open_price)}</td><td class="num mono">${px(t.close_price)}</td>
+      <td class="num mono">${px(t.open_price, t.symbol)}</td><td class="num mono">${px(t.close_price, t.symbol)}</td>
       <td class="num">${held(t.open_time, t.close_time)}</td><td class="num ${cls(t.profit)}">${smoney(t.profit)}</td></tr>`).join("")
       : `<tr><td colspan="9" class="empty">No closed trades yet</td></tr>`;
-    $("more").hidden = closed.length <= shown;
+    pager(pages, closed.length);
+  }
+
+  // 1 … 4 5 [6] 7 8 … 14
+  function pager(pages, n) {
+    const el = $("pager");
+    el.hidden = pages <= 1;
+    if (pages <= 1) { el.innerHTML = ""; return; }
+    const nums = [];
+    for (let i = 1; i <= pages; i++)
+      if (i === 1 || i === pages || Math.abs(i - page) <= 2) nums.push(i);
+      else if (nums[nums.length - 1] !== "…") nums.push("…");
+    const b = (p, label, extra = "") => `<button type="button" data-p="${p}" ${extra}>${label}</button>`;
+    el.innerHTML = b(page - 1, "‹", `aria-label="Previous page" ${page === 1 ? "disabled" : ""}`) +
+      nums.map(i => i === "…" ? `<span class="gap">…</span>`
+        : b(i, i, i === page ? `class="on" aria-current="page"` : "")).join("") +
+      b(page + 1, "›", `aria-label="Next page" ${page === pages ? "disabled" : ""}`) +
+      `<span class="info">${(page - 1) * PAGE + 1}–${Math.min(page * PAGE, n)} of ${n}</span>`;
   }
 
   function render() {
@@ -308,8 +337,8 @@
     stats(closed, open); chart(closed); openTable(open); stratTable(closed); closedTable(closed);
   }
 
-  $("filters").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; market = b.dataset.m; shown = PAGE; render(); });
-  $("more").addEventListener("click", () => { shown += PAGE; render(); });
+  $("filters").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; market = b.dataset.m; page = 1; render(); });
+  $("pager").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; page = +b.dataset.p; render(); });
   load();
   if (LIVE_URL) setInterval(load, REFRESH_MS);
   setInterval(status, 30 * 1000);
